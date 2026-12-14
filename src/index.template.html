@@ -629,6 +629,8 @@
     .rc-actions { display:grid; grid-template-columns:1fr; gap:6px; margin:8px 0; }
     .rc-actions .button, .rc-result-controls .button { min-height:44px; }
     #cancelReverseButton { color:var(--danger); }
+    #restoreResultButton { display:grid; justify-items:center; gap:2px; min-width:0; padding:6px; font-size:14px; }
+    #restoreResultSummary { color:var(--muted); font-size:12px; font-weight:400; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; text-wrap:balance; }
     #resultArea { margin:22px 0 0; padding-top:18px; border-top:1px solid var(--line); }
     .rc-result-controls { align-self:center; }
     .rc-result-controls .rc-save { display:grid; }
@@ -813,6 +815,10 @@
       <div class="rc-actions">
         <button id="reverseButton" class="button primary" type="button" disabled data-i18n="reverseButton">逆再生MP4を作成</button>
         <button id="draftButton" class="button" type="button" disabled data-i18n="draftButton">仕上がりを試す</button>
+        <button id="restoreResultButton" class="button rc-edit-again" type="button" hidden disabled aria-labelledby="restoreResultLabel" aria-describedby="restoreResultSummary">
+          <span id="restoreResultLabel" data-i18n="restoreResult">前の完成版に戻す</span>
+          <span id="restoreResultSummary"></span>
+        </button>
         <button id="cancelReverseButton" class="button" type="button" hidden data-i18n="cancelReverse">処理を中止</button>
       </div>
       <progress id="reverseProgress" max="100" value="0" hidden data-i18n-aria-label="conversionProgressLabel" aria-label="MP4変換の進行状況"></progress>
@@ -839,7 +845,7 @@
           <span class="export-label" data-i18n="reverseFilenameLabel">保存するMP4の名前</span>
           <span class="filename-control"><input class="filename-input" id="reverseFilename" type="text" maxlength="120" autocomplete="off" spellcheck="false"><span class="filename-extension" aria-hidden="true">.mp4</span></span>
         </label>
-        <button class="button primary" id="saveReverseButton" type="button" data-i18n="saveReverse">MP4を保存</button>
+        <button class="button primary" id="saveReverseButton" type="button" disabled data-i18n="saveReverse">MP4を保存</button>
       </div>
       <button id="shareResultButton" class="button" type="button" hidden disabled data-i18n="shareResult">動画を共有</button>
       <button id="createFinalButton" class="button primary" type="button" hidden data-i18n="createFinal">この設定でMP4を作成</button>
@@ -893,6 +899,7 @@
         </ol>
         <p data-i18n="editorHelp">「ここから5秒」で再生位置から最大5秒を選べます。残りが0.5秒未満なら、末尾の0.5秒を選びます。</p>
         <p data-i18n="draftHelp">「仕上がりを試す」は長辺360px以下・15fps・音声なし。出力設定と同じなら、そのまま保存できます。</p>
+        <p data-i18n="restoreHelp">「前の完成版に戻す」で、直前のMP4とその設定を復元できます。音声だけを変えたときは、同じ映像が残っていれば再利用します。</p>
         <h3 data-i18n="helpPrivacyTitle">プライバシー</h3>
         <p data-i18n="helpPrivacyBody">動画は端末内で処理し、サーバーには送りません。「動画を共有」で共有先を選んだときだけ、その相手やアプリにMP4を渡します。</p>
         <h3 data-i18n="helpNotesTitle">制限と注意</h3>
@@ -1077,6 +1084,12 @@ SOFTWARE.</pre>
     "selectFive": "ここから5秒",
     "fiveSecondTail": "末尾まで0.5秒未満のため、最後の0.5秒を選びました。",
     "restoreFps": "15fpsに戻す",
+    "restoreResult": "前の完成版に戻す",
+    "restoreResultSummary": "{start}〜{end}秒・{mode}・{width}×{height}・{fps}fps・{audio}",
+    "restoreAudio": "音声あり",
+    "restoreSilent": "音声なし",
+    "resultRestored": "前の完成版と設定に戻しました。",
+    "restoreHelp": "「前の完成版に戻す」で、直前のMP4とその設定を復元できます。音声だけを変えたときは、同じ映像が残っていれば再利用します。",
     "saveMatchingDraft": "この動画を保存",
     "matchingDraftReady": "試作が出力設定と一致しました。このまま保存できます。",
     "thumbnailLoading": "サムネイルを準備中…",
@@ -1168,6 +1181,9 @@ SOFTWARE.</pre>
     "audioUnavailable": "音声付き出力は、この動画と実行環境でまだ利用できません。",
     "audioUnknown": "音声を読み込めません。端末に保存し直すか、音声なしで作成してください。",
     "audioLoading": "選択動画の音声を確認しています…",
+    "videoReusing": "作成済みの映像を使います。",
+    "audioVerifying": "MP4の音声を確認中…",
+    "audioOutputFailure": "音声付きのMP4を作成できませんでした。再試行するか、「音声なし」を選んで作成してください。",
     "audioEncoding": "選択区間の音声を変換中… {progress}%",
     "audioMuxing": "映像とAAC音声を結合中… {progress}%",
     "reverseResultAudio": "{duration}秒・{size}・AAC音声付き・{chunks}区間・処理時間{elapsed}秒",
@@ -1271,6 +1287,12 @@ SOFTWARE.</pre>
     "selectFive": "Select 5s from here",
     "fiveSecondTail": "Less than half a second remained, so the last half-second is selected.",
     "restoreFps": "Switch to 15fps",
+    "restoreResult": "Restore last MP4",
+    "restoreResultSummary": "{start}–{end}s · {mode} · {width}×{height} · {fps}fps · {audio}",
+    "restoreAudio": "Audio",
+    "restoreSilent": "Silent",
+    "resultRestored": "Restored the last MP4 and its settings.",
+    "restoreHelp": "Use “Restore last MP4” to bring back the last finished clip and its settings. If you change only the audio, the app reuses the video when available.",
     "saveMatchingDraft": "Save this video",
     "matchingDraftReady": "The draft matches your output settings and is ready to save.",
     "thumbnailLoading": "Preparing thumbnails…",
@@ -1362,6 +1384,9 @@ SOFTWARE.</pre>
     "audioUnavailable": "Audio export is not yet available for this source and runtime.",
     "audioUnknown": "Cannot read the audio track. Try a local copy or export without sound.",
     "audioLoading": "Checking the selected audio stream…",
+    "videoReusing": "Reusing the video you made.",
+    "audioVerifying": "Checking the MP4 audio…",
+    "audioOutputFailure": "Could not create the MP4 with audio. Try again or select No audio and create the MP4.",
     "audioEncoding": "Processing the selected audio… {progress}%",
     "audioMuxing": "Joining video and AAC audio… {progress}%",
     "reverseResultAudio": "{duration}s · {size} · AAC audio · {chunks} chunks · {elapsed}s processing",
@@ -1568,6 +1593,9 @@ SOFTWARE.</pre>
         (navigator.userAgentData?.mobile === true);
       let conversionEpoch = 0, conversionController = null, conversionRunner = null, resultUrl = null;
       let resultDownloadStarted = false, sourceSelectionSequence = 0;
+      // One same-source export, held only while it is not the active result.
+      // It owns a Blob reference, never a URL, File, worker or raw frame buffer.
+      let previousResult = null;
       // Keep a localization key for finished/error/cancelled states, rather
       // than preserving a string from the language used when they occurred.
       let conversionMessageKey = null;
@@ -1593,6 +1621,18 @@ SOFTWARE.</pre>
         for (const id of ['pickButton','captureButton','fileFallbackButton'])
           $('#'+id).disabled=busy;
         const canResult = canEdit && flowResultReady();
+        const restore=$('#restoreResultButton');
+        restore.hidden=restore.disabled=busy || !hasPreviousResult();
+        const summary=$('#restoreResultSummary');
+        if(restore.hidden)summary.textContent='';
+        else {
+          const {editorStart,editorEnd,mode,outputWidth,outputHeight,fps,audio}=previousResult.result;
+          summary.textContent=format('restoreResultSummary',{
+            start:Number(editorStart),end:Number(editorEnd),width:outputWidth,height:outputHeight,fps,
+            mode:translate(mode==='pingpong'?'modePingpong':'modeReverse'),
+            audio:translate(audio==='reverse'?'restoreAudio':'restoreSilent')
+          });
+        }
         if (flowStep === 'edit' && !canEdit) flowStep='video';
         if (flowStep === 'result' && !canResult) flowStep=canEdit?'edit':'video';
         $('#rcWorkflow').dataset.flowStep=flowStep;
@@ -1714,6 +1754,7 @@ SOFTWARE.</pre>
         if(state.inputProbeController)state.inputProbeController.abort();
         state.inputProbeController=null;
         resetConversion();
+        previousResult=null;
         if(state.audioInspectController)state.audioInspectController.abort();
         state.audioInspectController=null;
         if(state.audioInspectRunner){
@@ -1727,6 +1768,7 @@ SOFTWARE.</pre>
         $('#audioInput').value='none';
         $('#audioInput').disabled=true;
         $('#audioReverseOption').disabled=true;
+        verifiedVideo=null;
         state.generation += 1;
         state.file = null;
         setSourcePhase('empty');
@@ -2313,12 +2355,21 @@ SOFTWARE.</pre>
           .test(String(error?.message || error));
       }
 
+      function hasPreviousResult() {
+        return state.ready && previousResult?.generation===state.generation;
+      }
+      function hasUnsavedResult() {
+        if(flowResultReady()&&!resultDownloadStarted){
+          return true;
+        }
+        return hasPreviousResult() && !previousResult.downloadStarted;
+      }
       async function chooseFile(file) {
         if (!file) return;
         const attempt=++sourceSelectionSequence;
         // Guard an MP4 that has not yet been downloaded against an
-        // accidental file-picker replacement. Cancelling keeps both Blobs.
-        if(flowResultReady()&&!resultDownloadStarted){
+        // accidental replacement, even after the user returned to editing.
+        if(hasUnsavedResult()){
           const approved=await AppConfirm.ask({
             title:translate('flowReplaceTitle'),
             message:translate('flowReplaceMessage'),
@@ -2326,8 +2377,8 @@ SOFTWARE.</pre>
             tone:'danger'
           });
           if(!approved||attempt!==sourceSelectionSequence){
-            if(!approved&&attempt===sourceSelectionSequence&&flowResultReady())
-              setFlowStep('result',{focus:true});
+            if(!approved&&attempt===sourceSelectionSequence)
+              setFlowStep(flowResultReady()?'result':'edit',{focus:true});
             return;
           }
         }
@@ -2343,6 +2394,19 @@ SOFTWARE.</pre>
         const generation = state.generation;
         armSourceTimeout(file, generation);
         if (!prepareMobileInput(file)) void inspectSourceBlob(file, file, generation);
+      }
+      async function inspectAudioTrack(runner,blob,memory,signal) {
+        const inputPath=memory?'/source.mp4':'/workerfs/source.mp4';
+        const inspected=await runner.run({
+          files:[{name:inputPath,data:blob,workerfs:!memory}],
+          outputs:['/audio-info.json'],
+          args:['--inspect-audio','--input',inputPath,'--output','/audio-info.json'],
+          signal
+        });
+        const bytes=inspected?.files?.[0]?.data;
+        if(inspected.exitCode!==0 || !bytes || bytes.byteLength>4096)
+          throw new Error('Audio track inspection failed');
+        return JSON.parse(new TextDecoder().decode(bytes)).audio;
       }
       async function inspectSourceAudio() {
         if(!AUDIO_MUX_ENABLED || !state.ready || !state.file)return;
@@ -2370,20 +2434,10 @@ SOFTWARE.</pre>
           });
           if(!current())return;
           state.audioInspectRunner=inspector;
-          const memory=Boolean(state.copiedInput);
-          const inputPath=memory?'/source.mp4':'/workerfs/source.mp4';
-          const inspected=await inspector.run({
-            files:[{name:inputPath,data:state.copiedInput||file,workerfs:!memory}],
-            outputs:['/audio-info.json'],
-            args:['--inspect-audio','--input',inputPath,'--output','/audio-info.json'],
-            signal:controller.signal
-          });
+          const audio=await inspectAudioTrack(inspector,state.copiedInput||file,
+            Boolean(state.copiedInput),controller.signal);
           if(!current())return;
-          const bytes=inspected?.files?.[0]?.data;
-          if(inspected.exitCode!==0 || !bytes || bytes.byteLength>4096)
-            throw new Error('Audio track inspection failed');
-          const info=JSON.parse(new TextDecoder().decode(bytes));
-          const codec=info.audio?.codec||null, channels=info.audio?.channels;
+          const codec=audio?.codec||null, channels=audio?.channels;
           const supported=['aac','mp3','opus','flac'].includes(codec) &&
             Number.isInteger(channels) && channels>=1 && channels<=2;
           state.audioPresent=Boolean(supported);
@@ -2492,6 +2546,7 @@ SOFTWARE.</pre>
         $('#draftNotice').textContent=translate(matchingDraft?'matchingDraftReady':'draftNotice');
         $('#saveReverseButton').textContent=translate(matchingDraft?'saveMatchingDraft':'saveReverse');
         $('#resultSaveControls').hidden=result.requiresFinalRender;
+        $('#saveReverseButton').disabled=result.requiresFinalRender || !resultBlob;
         $('#createFinalButton').hidden=!result.requiresFinalRender;
         $('#shareResultButton').hidden=result.requiresFinalRender || !canShareResult();
         $('#shareResultButton').disabled=result.requiresFinalRender || !resultBlob;
@@ -2557,13 +2612,14 @@ SOFTWARE.</pre>
         const oldName=suggestOutputFilename(state.file?.name,previous);
         const newName=suggestOutputFilename(state.file?.name,selected);
         const field=$('#reverseFilename');
+        // Capture the completed video's filename before the mode changes it.
+        resetConversion();
         // Only replace the machine-suggested filename; keep user edits.
         if(field.value===oldName) field.value=newName;
         state.lastSelectedMode=selected;
         previewSelectionActive=false;
         video.pause();
         setTrimPreviewNotice();
-        resetConversion();
         updateModeUi();
         rangeInfo();
       }
@@ -2589,18 +2645,32 @@ SOFTWARE.</pre>
         if(AUDIO_MUX_ENABLED && state.ready && !state.audioChecked && !state.audioInspectController)
           void inspectSourceAudio();
       }
+      function clearResultPreview() {
+        const player=$('#resultVideo');
+        player.pause();
+        player.removeAttribute('src');
+        player.load();
+        if(resultUrl)URL.revokeObjectURL(resultUrl);
+        resultUrl=null;
+        resultBlob=null;
+        $('#resultArea').hidden=true;
+        $('#saveReverseButton').disabled=true;
+        $('#shareResultButton').disabled=true;
+        $('#shareResultButton').hidden=true;
+      }
       function resetConversion() {
+        // Discard a draft that needs a final render, but not the prior MP4.
+        if(flowResultReady() && !state.conversion.requiresFinalRender){
+          previousResult={generation:state.generation,blob:resultBlob,result:state.conversion,
+            filename:$('#reverseFilename').value,downloadStarted:resultDownloadStarted,
+            loop:$('#loopResultInput').checked};
+        }
         conversionEpoch+=1;
         if(conversionController) conversionController.abort();
         conversionController=null;
         if(conversionRunner) conversionRunner.dispose();
         conversionRunner=null;
-        if(resultUrl) URL.revokeObjectURL(resultUrl);
-        resultUrl=null;
-        $('#resultVideo').pause();
-        $('#resultVideo').removeAttribute('src');
-        $('#resultVideo').load();
-        $('#resultArea').hidden=true;
+        clearResultPreview();
         $('#reverseProgress').hidden=true;
         $('#cancelReverseButton').hidden=true;
         $('#reverseErrorDetails').hidden=true;
@@ -2609,13 +2679,86 @@ SOFTWARE.</pre>
         $('#flowSaveHint').hidden=true;
         $('#resultDimensions').textContent='';
         state.conversion=null;
-        resultBlob=null;
-        $('#shareResultButton').disabled=true;
-        $('#shareResultButton').hidden=true;
         conversionMessageKey=null;
         resultDownloadStarted=false;
         updateFlowNavigation();
         $('#reverseButton').disabled=!state.validRange||!state.ready;
+      }
+      // Only one silent MP4 and its optional AAC segment, never a second set
+      // of source bytes, decoded frames, Workers or object URLs. The silent
+      // result and the cache can safely share the same immutable Blob.
+      let verifiedVideo=null;
+      function videoPlanKey(generation,plan,dims,fps,quality) {
+        // Compare actual frame boundaries, not raw text or just duration.
+        // The source generation changes even on reselecting the same File.
+        return JSON.stringify([generation,plan.selectedStart,plan.selectedEnd,
+          plan.mode,dims.width,dims.height,fps,quality]);
+      }
+      function mp4Blob(bytes) {
+        if(!bytes || bytes.byteLength<500 || String.fromCharCode(...bytes.slice(4,8))!=='ftyp')
+          throw new Error('Output does not have a valid MP4 header.');
+        return new Blob([bytes],{type:'video/mp4'});
+      }
+      async function checkVideoPreview(target,url,plan,dims,fps,controller) {
+        await new Promise((resolve,reject)=>{
+          let timer;
+          function clean(){
+            clearTimeout(timer);
+            target.removeEventListener('loadedmetadata',ok);
+            target.removeEventListener('error',bad);
+            controller.signal.removeEventListener('abort',onAbort);
+          }
+          function ok(){clean();resolve();}
+          function bad(){clean();reject(new Error('Browser cannot preview the reversed MP4.'));}
+          function onAbort(){clean();reject(new DOMException('Reverse MP4 preview cancelled.','AbortError'));}
+          if(controller.signal.aborted){onAbort();return;}
+          target.addEventListener('loadedmetadata',ok);
+          target.addEventListener('error',bad);
+          controller.signal.addEventListener('abort',onAbort,{once:true});
+          timer=setTimeout(()=>{clean();reject(new Error('Reverse MP4 preview timed out.'));},15000);
+          target.src=url;
+          target.load();
+        });
+        if(!Number.isFinite(target.duration) || Math.abs(target.duration-plan.expectedDuration)>1.2/fps)
+          throw new Error('Joined MP4 duration differs from selection: '+target.duration+' / '+plan.expectedDuration);
+        if(target.videoWidth!==dims.width || target.videoHeight!==dims.height)
+          throw new Error('Joined MP4 dimensions differ from the selected output.');
+      }
+      function restorePreviousResult() {
+        if(conversionController || !hasPreviousResult())return;
+        const {result,blob,filename,loop,downloadStarted}=previousResult;
+        resetConversion();
+        previewSelectionActive=false;
+        video.pause();
+        setTrimPreviewNotice();
+        // The frame plan rounds to the nearest frame. Restore the user's
+        // actual inputs (e.g. 0.1s), not the encoder's snapped timestamps.
+        $('#rangeStart').value=result.editorStart;
+        $('#rangeEnd').value=result.editorEnd;
+        $('#modeInput').value=state.lastSelectedMode=result.mode;
+        $('#qualityInput').value=result.quality;
+        $('#fpsInput').value=String(result.fps);
+        $('#audioInput').value=result.audio;
+        $('#reverseFilename').value=filename;
+        $('#loopResultInput').checked=loop;
+        timelineView=null;
+        video.currentTime=Number(result.editorStart);
+        updateModeUi();
+        rangeInfo();
+
+        // This exact immutable Blob already passed the MP4 and preview checks.
+        resultBlob=blob;
+        resultUrl=URL.createObjectURL(blob);
+        $('#resultVideo').loop=loop;
+        $('#resultVideo').src=resultUrl;
+        state.conversion=result;
+        resultDownloadStarted=downloadStarted;
+        previousResult=null;
+        $('#resultArea').hidden=false;
+        renderResultDetails();
+        conversionMessageKey='resultRestored';
+        $('#reverseStatus').textContent=translate(conversionMessageKey);
+        setFlowStep('result',{focus:true});
       }
       async function reverseShortClip({draft=false}={}) {
         if(conversionController)return; // never overlap two encoder jobs
@@ -2630,8 +2773,10 @@ SOFTWARE.</pre>
         if (state.inputTransport === 'unreadable') {
           showToast(translate('reverseSourceUnreadable')); return;
         }
-        const start=Number($('#rangeStart').value), end=Number($('#rangeEnd').value);
+        const editorStart=$('#rangeStart').value, editorEnd=$('#rangeEnd').value;
+        const start=Number(editorStart), end=Number(editorEnd);
         const finalDimensions=outputDimensions(), finalFps=selectedFps();
+        const quality=$('#qualityInput').value;
         const finalAudio=$('#audioInput').value;
         const dims={...finalDimensions};
         const OUTPUT_FPS=draft?15:finalFps;
@@ -2659,6 +2804,13 @@ SOFTWARE.</pre>
         setFlowStep('edit',{scroll:false});
         resetConversion();
         const generation=state.generation, job=++conversionEpoch, file=state.file;
+        const videoKey=videoPlanKey(generation,plan,dims,OUTPUT_FPS,quality);
+        const matchesFinalVideo=dims.width===finalDimensions.width &&
+          dims.height===finalDimensions.height && OUTPUT_FPS===finalFps;
+        // A deliberate re-render with identical options remains a fresh job.
+        // Switch audio (or retry after a failed mux) only on an exact match.
+        const cached=matchesFinalVideo && verifiedVideo?.key===videoKey &&
+          verifiedVideo.withAudio!==wantsAudio ? verifiedVideo : null;
         const controller=new AbortController();
         conversionController=controller;
         stopThumbnails();thumbnailKey='';
@@ -2668,217 +2820,214 @@ SOFTWARE.</pre>
         $('#cancelReverseButton').hidden=false;
         $('#reverseProgress').hidden=false;
         $('#reverseProgress').value=0;
-        $('#reverseStatus').textContent=translate('reverseLoading');
+        $('#reverseStatus').textContent=translate(cached?'videoReusing':'reverseLoading');
         // The draft's final-export button disappears when we return to Edit.
         const cancelButton=$('#cancelReverseButton');
         cancelButton.focus({preventScroll:true});
         cancelButton.scrollIntoView({block:'center',behavior:'instant'});
         const started=performance.now(), logs=[];
         let inputMode=state.copiedInput?'memory':'workerfs';
-        let allChunks=[],currentStage='wasm-load', currentChunkIndex=-1;
+        let currentStage='wasm-load', currentChunkIndex=-1;
         // An invalidated job must never publish a late-loaded WASM runner.
         // Keep ownership local as well: a stale finally block must not dispose
         // a new job's runner after a cancel, file switch or pagehide.
         let jobRunner=null;
         const isCurrentJob=()=>job===conversionEpoch &&
-          generation===state.generation && !controller.signal.aborted;
+          sourceIsCurrent(file,generation) && !controller.signal.aborted;
         try {
-          if(!window.StandaloneAssets.has('reverse-wasm','coreWasm'))
-            throw new Error('Pinned reverse WASM was not embedded.');
-          if(!window.BrowserFFmpeg)
-            await window.StandaloneAssets.loadClassicScript('reverse-wasm','runtimeJs','BrowserFFmpeg');
-          if(!window.BrowserFFmpeg?.loadEmbedded)
-            throw new Error('BrowserFFmpeg runtime is unavailable.');
-          const [coreJsText,wasmBytes]=await Promise.all([
-            window.StandaloneAssets.textAsync('reverse-wasm','coreJs'),
-            window.StandaloneAssets.bytesAsync('reverse-wasm','coreWasm')
-          ]);
-          if(!isCurrentJob())return;
-          const runner=await window.BrowserFFmpeg.loadEmbedded({coreJsText,wasmBytes,threading:RUNTIME_VARIANT});
-          // loadEmbedded may resolve after the user has cancelled or selected
-          // another file. Dispose that runner even when it was never published.
-          jobRunner=runner;
+          const count=plan.segments.length;
+          const videoStages=cached?0:count+(count>1?1:0);
+          let sound=cached?.sound || null;
+          const stages=videoStages+(wantsAudio?(sound?2:3):0);
+          let runner=null;
+          if(stages){
+            if(!window.StandaloneAssets.has('reverse-wasm','coreWasm'))
+              throw new Error('Pinned reverse WASM was not embedded.');
+            if(!window.BrowserFFmpeg)
+              await window.StandaloneAssets.loadClassicScript('reverse-wasm','runtimeJs','BrowserFFmpeg');
+            if(!isCurrentJob())return;
+            if(!window.BrowserFFmpeg?.loadEmbedded)
+              throw new Error('BrowserFFmpeg runtime is unavailable.');
+            const [coreJsText,wasmBytes]=await Promise.all([
+              window.StandaloneAssets.textAsync('reverse-wasm','coreJs'),
+              window.StandaloneAssets.bytesAsync('reverse-wasm','coreWasm')
+            ]);
+            if(!isCurrentJob())return;
+            runner=await window.BrowserFFmpeg.loadEmbedded({coreJsText,wasmBytes,threading:RUNTIME_VARIANT});
+            // A late load is still owned by this job's finally block.
+            jobRunner=runner;
+          }
           if(!isCurrentJob())return;
           conversionRunner=runner;
 
-          const count=plan.segments.length, stages=count+(count>1?1:0)+(wantsAudio?2:0);
           function setJobProgress(stage,partial,key,params) {
-            if(job!==conversionEpoch)return;
+            if(!isCurrentJob())return;
             const pc=Math.max(0,Math.min(100,Math.round(partial*100)));
             $('#reverseProgress').value=Math.round(100*(stage+Math.max(0,Math.min(1,partial)))/stages);
             $('#reverseStatus').textContent=format(key,{...params,progress:pc});
           }
-          async function runSegment(chunk,i){
+          function onLog({message}){
+            if(logs.length>=40)logs.shift();
+            logs.push(String(message).slice(0,180));
+          }
+          // Audio-only jobs still need the same bounded source-provider
+          // fallback as an ordinary video encode on affected phones.
+          async function runFromSource(command){
             const runWithInput=(data,memoryBacked)=>{
               const inputPath=memoryBacked?'/input.mp4':'/workerfs/input.mp4';
               return runner.run({
                 files:[{name:inputPath,data,workerfs:!memoryBacked}],
-                outputs:['/reverse.mp4'],
-                args:['--input',inputPath,'--output','/reverse.mp4',
-                  '--start-time',String(chunk.start),'--duration',String(chunk.duration),
-                  '--width',String(dims.width),'--height',String(dims.height),
-                  '--fps',String(OUTPUT_FPS),'--frames',String(chunk.frames),'--crf','28',
-                  ...(mode==='pingpong'?['--direction',chunk.direction]:[])],
-                signal:controller.signal,
-                onProgress:p=>setJobProgress(i,p,
-                  mode==='pingpong'?(chunk.direction==='forward'?'pingpongForwardChunk':'pingpongReturnChunk'):'reverseChunk',
-                  {current:i+1,total:count}),
-                onLog:({message})=>{if(logs.length>=40)logs.shift();logs.push(String(message).slice(0,180));}
+                signal:controller.signal,onLog,...command(inputPath)
               });
             };
             try {
               return await runWithInput(state.copiedInput||file,Boolean(state.copiedInput));
             }catch(error){
-              if(!isWorkerFileReadError(error)||state.copiedInput||controller.signal.aborted)
-                throw error;
+              if(!isWorkerFileReadError(error)||state.copiedInput||!isCurrentJob())throw error;
               if(file.size>INPUT_MEMORY_LIMIT)
                 throw new Error(translate('reverseMemoryLimit'));
-              if(job!==conversionEpoch||generation!==state.generation)return null;
               $('#reverseStatus').textContent=translate('reverseMemoryRetry');
               const copy=await copySelectedFile(file,generation).catch(()=>{
                 throw new Error(translate('reverseSourceUnreadable'));
               });
-              if(!copy||job!==conversionEpoch||generation!==state.generation)return null;
+              if(!copy||!isCurrentJob())return null;
               state.copiedInput=copy;
               state.inputTransport='memory';
               inputMode='memory-fallback';
               return runWithInput(copy,true);
             }
           }
-
-          currentStage='video-segments';
-          // plan.segments already lists the presentation order. Reverse
-          // uses reverse-chronological parts; ping-pong uses forward chunks
-          // followed by return chunks with both endpoints omitted. The join
-          // remuxes complete chunks and refuses a wrong total frame count.
-          for(let i=0;i<count;i++){
-            currentChunkIndex=i;
-            const partKey=mode==='pingpong'?
-              (plan.segments[i].direction==='forward'?'pingpongForwardChunk':'pingpongReturnChunk'):'reverseChunk';
-            setJobProgress(i,0,partKey,{current:i+1,total:count});
-            const part=await runSegment(plan.segments[i],i);
-            if(job!==conversionEpoch||generation!==state.generation)return;
-            const bytes=part?.files?.[0]?.data;
-            if(!part||part.exitCode!==0||!bytes||bytes.byteLength<500||
-                String.fromCharCode(...bytes.slice(4,8))!=='ftyp')
-              throw new Error('MP4 segment failed validation ('+(i+1)+'/'+count+').');
-            allChunks.push(bytes);
-          }
-
-          let bytes=allChunks[0];
-          currentChunkIndex=-1;
-          if(count>1){
+          async function encodeVideo(){
+            currentStage='video-segments';
+            // Keep all mutable buffers scoped to this pass. The join remuxes
+            // the planned presentation order and checks the total frame count.
+            const chunks=[];
+            for(let i=0;i<count;i++){
+              currentChunkIndex=i;
+              const chunk=plan.segments[i];
+              const partKey=mode==='pingpong'?
+                (chunk.direction==='forward'?'pingpongForwardChunk':'pingpongReturnChunk'):'reverseChunk';
+              const progress=p=>setJobProgress(i,p,partKey,{current:i+1,total:count});
+              progress(0);
+              const part=await runFromSource(inputPath=>({
+                outputs:['/reverse.mp4'],
+                args:['--input',inputPath,'--output','/reverse.mp4',
+                  '--start-time',String(chunk.start),'--duration',String(chunk.duration),
+                  '--width',String(dims.width),'--height',String(dims.height),
+                  '--fps',String(OUTPUT_FPS),'--frames',String(chunk.frames),'--crf','28',
+                  ...(mode==='pingpong'?['--direction',chunk.direction]:[])],
+                onProgress:progress
+              }));
+              if(!isCurrentJob())return;
+              const bytes=part?.files?.[0]?.data;
+              if(!part||part.exitCode!==0||!bytes||bytes.byteLength<500||
+                  String.fromCharCode(...bytes.slice(4,8))!=='ftyp')
+                throw new Error('MP4 segment failed validation ('+(i+1)+'/'+count+').');
+              chunks.push(bytes);
+            }
+            currentChunkIndex=-1;
+            if(count===1)return mp4Blob(chunks[0]);
             currentStage='video-join';
             setJobProgress(count,0,'reverseJoin',{});
-            const files=allChunks.map((data,i)=>({name:'/parts/chunk-'+i+'.mp4',data}));
+            const files=chunks.map((data,i)=>({name:'/parts/chunk-'+i+'.mp4',data}));
             const args=['--concat'];
-            for(let i=0;i<files.length;i++)args.push('--input',files[i].name);
+            for(const part of files)args.push('--input',part.name);
             args.push('--output','/joined.mp4','--expected-frames',String(plan.frameCount));
             const joined=await runner.run({
-              files,outputs:['/joined.mp4'],args,signal:controller.signal,
-              onProgress:p=>setJobProgress(count,p,'reverseJoin',{}),
-              onLog:({message})=>{if(logs.length>=40)logs.shift();logs.push(String(message).slice(0,180));}
+              files,outputs:['/joined.mp4'],args,signal:controller.signal,onLog,
+              onProgress:p=>setJobProgress(count,p,'reverseJoin',{})
             });
-            if(job!==conversionEpoch||generation!==state.generation)return;
+            if(!isCurrentJob())return;
             if(joined.exitCode!==0||!joined.files?.length)
               throw new Error('MP4 join did not complete.');
-            bytes=joined.files[0].data;
+            return mp4Blob(joined.files[0].data);
           }
-          allChunks=[];
+
+          const silent=cached?.video || await encodeVideo();
+          if(!isCurrentJob())return;
+          let output=silent;
           if(wantsAudio){
-            const audioStage=count+(count>1?1:0);
-            const memory=Boolean(state.copiedInput);
-            const inputPath=memory?'/input.mp4':'/workerfs/input.mp4';
-            currentStage='audio-encode';
-            setJobProgress(audioStage,0,'audioEncoding',{});
-            const audioArgs=[
-              '--audio-segment','--input',inputPath,'--output','/sound.mp4',
-              '--start-time',String(plan.selectedStart),
-              '--duration',String(plan.sourceFrames/OUTPUT_FPS),
-              '--direction',mode==='pingpong'?'pingpong':'reverse',
-              ...(mode==='pingpong'?['--fps',String(OUTPUT_FPS),
-                                    '--frames',String(plan.sourceFrames)]:[])
-            ];
-            const encoded=await runner.run({
-              files:[{name:inputPath,data:state.copiedInput||file,workerfs:!memory}],
-              outputs:['/sound.mp4'],args:audioArgs,signal:controller.signal,
-              onProgress:p=>setJobProgress(audioStage,p,'audioEncoding',{}),
-              onLog:({message})=>{if(logs.length>=40)logs.shift();logs.push(String(message).slice(0,180))}
-            });
-            if(!isCurrentJob())return;
-            const sound=encoded?.files?.[0]?.data;
-            if(encoded.exitCode!==0||!sound||sound.byteLength<500 ||
-               !String.fromCharCode(...sound.slice(4,8)).includes('ftyp'))
-              throw new Error('Audio segment did not produce a valid AAC candidate.');
-            currentStage='av-mux';
-            setJobProgress(audioStage+1,0,'audioMuxing',{});
-            const mixed=await runner.run({
-              files:[{name:'/video.mp4',data:bytes},{name:'/sound.mp4',data:sound}],
-              outputs:['/video-with-audio.mp4'],
-              args:['--mux-audio','--video','/video.mp4',
-                '--audio','/sound.mp4','--output','/video-with-audio.mp4',
-                '--expected-frames',String(plan.frameCount),
-                '--expected-duration',String(plan.expectedDuration)],
-              signal:controller.signal,
-              onProgress:p=>setJobProgress(audioStage+1,p,'audioMuxing',{}),
-              onLog:({message})=>{if(logs.length>=40)logs.shift();logs.push(String(message).slice(0,180))}
-            });
-            if(!isCurrentJob())return;
-            if(mixed.exitCode!==0||!mixed.files?.[0]?.data ||
-               mixed.files[0].data.byteLength<500)
-              throw new Error('The video and reversed AAC audio could not be joined.');
-            bytes=mixed.files[0].data;
-          }
-          if(!bytes||bytes.byteLength<500||
-              String.fromCharCode(...bytes.slice(4,8))!=='ftyp')
-            throw new Error('Joined output does not have a valid MP4 header.');
-          currentStage='preview';
-          // Blob construction creates its own immutable backing bytes.
-          // Drop the returned WASM output buffer before media metadata awaits;
-          // retaining both increases transient memory on constrained phones.
-          const outputSize=bytes.byteLength;
-          resultBlob=new Blob([bytes],{type:'video/mp4'});
-          resultUrl=URL.createObjectURL(resultBlob);
-          bytes=null;
-          const resultVideo=$('#resultVideo');
-          await new Promise((resolve,reject)=>{
-            let timer;
-            function clean(){
-              clearTimeout(timer);
-              resultVideo.removeEventListener('loadedmetadata',ok);
-              resultVideo.removeEventListener('error',bad);
-              controller.signal.removeEventListener('abort',onAbort);
+            if(!cached){
+              // Verify independently before starting optional audio work.
+              // On audio failure this is retryable, never a published result.
+              currentStage='video-check';
+              const probe=document.createElement('video'), url=URL.createObjectURL(silent);
+              probe.preload='metadata';
+              try{await checkVideoPreview(probe,url,plan,dims,OUTPUT_FPS,controller);}
+              finally{probe.removeAttribute('src');probe.load();URL.revokeObjectURL(url);}
+              if(!isCurrentJob())return;
             }
-            function ok(){clean();resolve();}
-            function bad(){clean();reject(new Error('Browser cannot preview the reversed MP4.'));}
-            function onAbort(){clean();reject(new DOMException('Reverse MP4 preview cancelled.','AbortError'));}
-            resultVideo.addEventListener('loadedmetadata',ok);
-            resultVideo.addEventListener('error',bad);
-            controller.signal.addEventListener('abort',onAbort,{once:true});
-            if(!isCurrentJob()){onAbort();return;}
-            timer=setTimeout(()=>{clean();reject(new Error('Reverse MP4 preview timed out.'));},15000);
-            resultVideo.src=resultUrl;
-            resultVideo.load();
-          });
-          if(job!==conversionEpoch||generation!==state.generation)return;
+            // Until the audio job succeeds, either explicit choice should be
+            // retryable without re-encoding the verified video.
+            verifiedVideo={key:videoKey,video:silent,sound,withAudio:null};
+            const muxStage=videoStages+(sound?0:1);
+            if(!sound){
+              currentStage='audio-encode';
+              setJobProgress(videoStages,0,'audioEncoding',{});
+              const encoded=await runFromSource(inputPath=>({
+                outputs:['/sound.mp4'],
+                args:['--audio-segment','--input',inputPath,'--output','/sound.mp4',
+                  '--start-time',String(plan.selectedStart),
+                  '--duration',String(plan.sourceFrames/OUTPUT_FPS),
+                  '--direction',mode==='pingpong'?'pingpong':'reverse',
+                  ...(mode==='pingpong'?['--fps',String(OUTPUT_FPS),
+                                        '--frames',String(plan.sourceFrames)]:[])],
+                onProgress:p=>setJobProgress(videoStages,p,'audioEncoding',{})
+              }));
+              if(!isCurrentJob())return;
+              if(encoded.exitCode!==0)throw new Error('AAC encoding failed.');
+              sound=mp4Blob(encoded.files?.[0]?.data);
+            }
+            currentStage='av-mux';
+            setJobProgress(muxStage,0,'audioMuxing',{});
+            {
+              const mixed=await runner.run({
+                files:[{name:'/video.mp4',data:silent},{name:'/sound.mp4',data:sound}],
+                outputs:['/video-with-audio.mp4'],
+                args:['--mux-audio','--video','/video.mp4',
+                  '--audio','/sound.mp4','--output','/video-with-audio.mp4',
+                  '--expected-frames',String(plan.frameCount),
+                  '--expected-duration',String(plan.expectedDuration)],
+                signal:controller.signal,onLog,
+                onProgress:p=>setJobProgress(muxStage,p,'audioMuxing',{})
+              });
+              if(!isCurrentJob())return;
+              if(mixed.exitCode!==0)throw new Error('The video and reversed AAC audio could not be joined.');
+              output=mp4Blob(mixed.files?.[0]?.data);
+            }
+            // A playable video alone must never be labelled as an AAC export.
+            currentStage='audio-check';
+            setJobProgress(muxStage+1,0,'audioVerifying',{});
+            const track=await inspectAudioTrack(runner,output,Boolean(state.copiedInput),controller.signal);
+            if(!isCurrentJob())return;
+            if(track?.codec!=='aac' || ![1,2].includes(track.channels))
+              throw new Error('The output does not contain the requested AAC track.');
+          }
+          currentStage='preview';
+          resultBlob=output;
+          resultUrl=URL.createObjectURL(output);
+          const resultVideo=$('#resultVideo');
+          await checkVideoPreview(resultVideo,resultUrl,plan,dims,OUTPUT_FPS,controller);
+          if(!isCurrentJob())return;
           const duration=resultVideo.duration;
-          if(!Number.isFinite(duration) ||
-              Math.abs(duration-plan.expectedDuration)>1.2/OUTPUT_FPS)
-            throw new Error('Joined MP4 duration differs from selection: '+duration+' / '+plan.expectedDuration);
           const elapsed=(performance.now()-started)/1000;
-          const requiresFinalRender=draft && (resultVideo.videoWidth!==finalDimensions.width ||
-            resultVideo.videoHeight!==finalDimensions.height || OUTPUT_FPS!==finalFps || finalAudio!=='none');
+          const requiresFinalRender=draft && (!matchesFinalVideo || finalAudio!=='none');
+          // A smaller/slower draft never evicts the full video. A matching
+          // silent preview of an AAC request isn't itself the final choice.
+          if(matchesFinalVideo)
+            verifiedVideo={key:videoKey,video:silent,sound,withAudio:requiresFinalRender?null:wantsAudio};
           state.conversion={
             ok:true,draft,requiresFinalRender,elapsedSeconds:Number(elapsed.toFixed(2)),
-            outputBytes:outputSize,outputDuration:duration,
+            outputBytes:output.size,outputDuration:duration,
             outputWidth:resultVideo.videoWidth,outputHeight:resultVideo.videoHeight,
-            selectedStart:plan.selectedStart,selectedEnd:plan.selectedEnd,
+            editorStart,editorEnd,selectedStart:plan.selectedStart,selectedEnd:plan.selectedEnd,
             duration:plan.expectedDuration,estimatedOutputFrames:plan.frameCount,
-            chunkCount:count,quality:$('#qualityInput').value,mode,
+            chunkCount:count,quality,mode,
             sourceFrames:plan.sourceFrames,
             fps:OUTPUT_FPS,audio:wantsAudio?'reverse':'none',
             audioCodec:wantsAudio?'aac':null,inputTransport:inputMode
           };
+          if(!requiresFinalRender)previousResult=null;
           $('#resultArea').hidden=false;
           renderResultDetails();
           $('#flowSaveHint').hidden=true;
@@ -2893,13 +3042,7 @@ SOFTWARE.</pre>
           showToast(successText,{tone:'success'});
         }catch(error){
           if(job!==conversionEpoch)return;
-          if(resultUrl){URL.revokeObjectURL(resultUrl);resultUrl=null;}
-          resultBlob=null;
-          $('#resultVideo').pause();
-          $('#resultVideo').removeAttribute('src');
-          $('#resultVideo').load();
-          $('#resultArea').hidden=true;
-          allChunks=[];
+          clearResultPreview();
           const mismatchLine=logs.find(line=>
             /Reverse frame count mismatch: expected=\d+ actual=\d+/.test(line));
           const mismatchMatch=mismatchLine?.match(/expected=(\d+) actual=(\d+)/);
@@ -2933,7 +3076,9 @@ SOFTWARE.</pre>
             ...logs.slice(-5)
           ].join('\n').slice(0,2200);
           const failureKey=controller.signal.aborted?'reverseCancelled':
-            mismatchLine?'reverseFrameMismatch':'reverseFailure';
+            mismatchLine?'reverseFrameMismatch':
+            wantsAudio && ['audio-encode','av-mux','audio-check'].includes(currentStage)?
+              'audioOutputFailure':'reverseFailure';
           conversionMessageKey=failureKey;
           $('#reverseStatus').textContent=translate(failureKey);
           if(flowStep==='result')setFlowStep('edit');
@@ -3001,6 +3146,7 @@ SOFTWARE.</pre>
       });
       $('#markEndButton').addEventListener('click',()=>markBoundary('end'));
       $('#selectFiveButton').addEventListener('click',selectFiveSeconds);
+      $('#restoreResultButton').addEventListener('click',restorePreviousResult);
       $('#restoreFpsButton').addEventListener('click',()=>{
         if(!state.ready || conversionController || $('#restoreFpsButton').hidden)return;
         $('#fpsInput').value='15';
@@ -3044,9 +3190,9 @@ SOFTWARE.</pre>
         const files=e.dataTransfer?.files;
         if(!files?.length)return;
         if(files.length!==1){
-          if(flowResultReady()&&!resultDownloadStarted){
+          if(hasUnsavedResult()){
             showToast(translate('multipleFiles'));
-            setFlowStep('result',{focus:true});
+            setFlowStep(flowResultReady()?'result':'edit',{focus:true});
             return; // Reject an accidental multi-drop without losing the MP4.
           }
           releaseSource();

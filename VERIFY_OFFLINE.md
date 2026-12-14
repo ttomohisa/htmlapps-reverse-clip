@@ -10,6 +10,16 @@
 4. On Windows Chrome/Edge, open **each** HTML directly through `file://`. Observe the self-extract loader complete without CSP errors, then turn off network and reload. This local URL check is required; tests that use `page.set_content` do **not** replace it.
 5. Use `tests/feasibility/browser-video-smoke.py` for an optional reproducible Chromium test. It creates an artificial 50-frame source and checks 75 reverse frames across all segment boundaries, both HTML variants, MP4 save and no external network requests. See `tests/feasibility/README.md`.
 
+## Restore and audio changes (current editor)
+
+Repeat on the readable and self-extracting ST files while offline and, separately, on an isolated MT server. Use a short H.264 MP4 with AAC. Keep the Network panel open.
+
+1. Make a ping-pong clip with audio, edit the filename and save it. Change the end time by 0.1s. No old output should be available to save or share. Cancel the next conversion, then choose **Restore last MP4**. Check the original selection, settings, filename and preview. The restored download must be byte-identical.
+2. Turn audio off, create and save, then turn it on and repeat. Compare the H.264 stream hashes; they should match while the AAC track disappears and reappears. A failed attempt must not silently save a different audio choice.
+3. Change the interval or frame rate. A draft that does not match the requested settings cannot be saved or replace the last finished clip. Replace the source, then reload; neither action may leave an old output or restore button.
+
+Automated coverage: `tests/feasibility/editor-browser-smoke.py` and `tests/feasibility/audio-browser-smoke.py`.
+
 ## Device tests (record results in docs/feasibility/G1.md)
 
 1. iPhone Safari and Android Chrome: select a real H.264 MP4; preview, adjust start/end to **0–1s**, output **long edge 360px**, create and save MP4. Confirm the downloaded file plays correctly.

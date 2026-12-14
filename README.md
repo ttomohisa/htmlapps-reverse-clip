@@ -57,6 +57,14 @@ The initial build needs an internet connection to fetch the fixed-version depend
 6. Create the MP4. To change the source or settings during export, select **Cancel conversion** first.
 7. **Result:** Preview the output, choose a filename and save the MP4. **Try a draft** makes a silent 15fps preview up to 360px on the long edge. Use **Save this video** when its dimensions, frame rate and audio match your output settings. Otherwise, select **Create MP4 with these settings**.
 
+**Restore last MP4**
+
+After changing a setting or the selected section, choose **Restore last MP4** in the output settings. It brings back the clip, its settings and its filename without rendering again, even after a cancelled or failed attempt. Only the most recent clip ready to save is kept for the current source.
+
+**Change just the audio**
+
+Change the audio setting and create the MP4 again. When the section, playback mode, quality and frame rate match, the app can reuse the encoded video if it is still in memory. If adding audio fails, retry or select **No audio** and create the MP4 again.
+
 On supported devices, **Share video** opens the system share sheet. Save before reloading. Choosing another source while an unsaved result is present asks for confirmation. Failed or incomplete results are not offered as valid MP4 downloads. Download initiation does not by itself guarantee that the browser or operating system finished saving the file.
 
 ### Screenshots

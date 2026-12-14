@@ -93,7 +93,7 @@ def mp4_info(path:Path, frames:int, audio:bool, duration:float, channels=None):
     audios=[x for x in data["streams"] if x["codec_type"]=="audio"]
     assert len(videos)==1 and videos[0]["codec_name"]=="h264",data
     assert int(videos[0]["nb_frames"])==frames,(frames,data)
-    assert (len(audios)==1)==audio,data
+    assert len(audios)==(1 if audio else 0),data
     if audios:
         assert audios[0]["codec_name"]=="aac",data
         assert 1<=int(audios[0]["channels"])<=2,data
@@ -257,6 +257,170 @@ def export(page,directory:Path,mode:str,with_audio:bool,
     return target
 
 
+def check_audio_reuse(browser, mode, url, directory, source):
+    """Count the actual WASM jobs; elapsed time is not evidence of reuse."""
+    page=browser.new_page(accept_downloads=True, viewport={"width":390,"height":844})
+    errors,remote=[],[]
+    page.on("pageerror",lambda e: errors.append(str(e)))
+    page.on("request",lambda r: remote.append(r.url)
+            if r.url!=url and not r.url.startswith(("blob:","data:")) else None)
+    page.add_init_script("""
+        window.runs=[];
+        const post=Worker.prototype.postMessage;
+        Worker.prototype.postMessage=function(data,...rest) {
+          if(data?.args && data.wasmBytes) runs.push(data.args[0]);
+          return post.call(this,data,...rest);
+        };
+        window.mediaURLs=new Set();
+        const create=URL.createObjectURL, revoke=URL.revokeObjectURL;
+        URL.createObjectURL=blob=>{
+          const url=create(blob);
+          if(blob.type==='video/mp4') mediaURLs.add(url);
+          return url;
+        };
+        URL.revokeObjectURL=url=>{mediaURLs.delete(url);revoke(url);};
+    """)
+    if mode=="ST":
+        page.context.set_offline(True)
+    page.goto(url)
+    assert page.evaluate("crossOriginIsolated")== (mode=="MT")
+
+    def choose():
+        page.locator("#sourceInput").set_input_files(str(source))
+        page.wait_for_function("() => !document.querySelector('#audioInput').disabled")
+        page.locator("#rangeEnd").fill("1")
+        page.locator("#qualityInput").select_option("360")
+        page.locator("#fpsInput").select_option("15")
+        page.locator("#modeReverseButton").click()
+
+    def jobs():
+        return page.evaluate("runs.splice(0).filter(arg=>arg!=='--inspect-audio')")
+
+    def render(audio, expected, frames, fps=15, width=360, *, tones=False):
+        page.locator("#audioInput").select_option("reverse" if audio else "none")
+        page.locator("#reverseButton").click()
+        page.wait_for_function("""() => !document.querySelector('#resultArea').hidden ||
+              !document.querySelector('#reverseErrorDetails').hidden""",timeout=60000)
+        assert page.locator("#reverseErrorDetails").is_hidden(),page.locator("#reverseErrorDetail").text_content()
+        actual=jobs()
+        assert actual==expected,(mode,expected,actual)
+        assert page.locator("#resultVideo").evaluate("v=>v.videoWidth")==width
+        with page.expect_download(timeout=15000) as d:
+            page.locator("#saveReverseButton").click()
+        target=directory/f"{mode}-toggle-{d.value.suggested_filename}"
+        d.value.save_as(target)
+        mp4_info(target,frames,audio,frames/fps)
+        if audio and tones:
+            verify_audio_direction(target,page.locator("#modeInput").input_value())
+        # Compare both compressed H.264 samples and real decoded YUV frames.
+        hashes=tuple(subprocess.check_output(["ffmpeg","-v","error","-i",str(target),
+            "-map","0:v:0","-c:v",codec,"-f","hash","-hash","sha256","pipe:1"])
+            for codec in ("copy","rawvideo"))
+        page.locator("#flowBackToEditButton").click()
+        return hashes
+
+    choose()
+    video=["--input"]
+    sound=["--audio-segment","--mux-audio"]
+    ping=["--input","--input","--concat"]
+    original=render(True,video+sound,15,tones=True)
+    assert render(False,[],15)==original
+    assert render(True,["--mux-audio"],15,tones=True)==original
+    page.locator("#draftButton").click()
+    page.locator("#createFinalButton").wait_for(state="visible")
+    assert not jobs(), "matching video should not be encoded again for a silent draft"
+    page.locator("#flowBackToEditButton").click()
+    assert render(False,[],15)==original
+    assert render(True,["--mux-audio"],15)==original
+    page.locator("#modePingpongButton").click()
+    both=render(False,ping,28)
+    assert render(True,sound,28,tones=True)==both
+    assert render(False,[],28)==both
+    page.locator("#fpsInput").select_option("30")
+    render(True,ping+sound,58,30,tones=True)
+    page.locator("#qualityInput").select_option("720")
+    render(False,ping,58,30,640)
+    page.locator("#rangeEnd").fill("0.8")
+    render(True,ping+sound,46,30,640)
+    print(f"[PASS] {mode}: no video jobs on audio toggles; identical H.264 + decoded frames; "
+          "AAC direction, mode/FPS/dimensions/range misses",flush=True)
+
+    # A late real AAC result must not start a mux after cancellation. Inject
+    # failure only after real Worker completion to exercise the result guards.
+    page.evaluate("""() => {
+      const api=window.BrowserFFmpeg;
+      window.BrowserFFmpeg={...api, async loadEmbedded(options) {
+        const runner=await api.loadEmbedded(options), run=runner.run.bind(runner);
+        runner.run=async opts=>{
+          const out=await run(opts);
+          if(opts.args[0]==='--audio-segment' && window.holdSound){
+            window.holdSound=false;
+            await new Promise(resolve=>{window.releaseSound=resolve;});
+          }
+          if(opts.args[0]==='--mux-audio' && window.failMux){
+            window.failMux=false;
+            throw Error('Simulated mux failure');
+          }
+          if(opts.args[0]==='--mux-audio' && window.dropTrack){
+            window.dropTrack=false;
+            // A genuine playable MP4, but missing the requested AAC track.
+            out.files[0].data=new Uint8Array(await opts.files[0].data.arrayBuffer());
+          }
+          return out;
+        };
+        return runner;
+      }};
+    }""")
+    page.locator("#modeReverseButton").click()
+    page.locator("#rangeStart").fill("0.2")
+    page.evaluate("window.failMux=true")
+    page.locator("#reverseButton").click()
+    page.locator("#reverseErrorDetails").wait_for(state="visible")
+    assert jobs()==video+sound
+    assert page.locator("#audioInput").input_value()=="reverse"
+    assert page.locator("#saveReverseButton").is_hidden()
+    retry=render(False,[],18,30,640)
+    page.locator("#audioInput").select_option("reverse")
+    page.evaluate("window.dropTrack=true")
+    page.locator("#reverseButton").click()
+    page.locator("#reverseErrorDetails").wait_for(state="visible")
+    assert jobs()==sound and page.locator("#saveReverseButton").is_hidden()
+    assert page.locator("#audioInput").input_value()=="reverse"
+    assert render(False,[],18,30,640)==retry
+    page.locator("#audioInput").select_option("reverse")
+    page.evaluate("window.holdSound=true")
+    page.locator("#reverseButton").click()
+    page.wait_for_function("() => !!window.releaseSound")
+    page.locator("#cancelReverseButton").click()
+    assert jobs()==["--audio-segment"]
+    assert render(True,sound,18,30,640)==retry
+    url_before=page.locator("#resultVideo").get_attribute("src")
+    page.evaluate("async () => {releaseSound(); await new Promise(requestAnimationFrame);}")
+    assert not jobs() and page.locator("#resultVideo").get_attribute("src")==url_before
+    assert page.locator("#reverseErrorDetails").is_hidden()
+    page.locator("#rangeStart").fill("0")
+    page.locator("#rangeEnd").fill("1")
+    page.locator("#fpsInput").select_option("15")
+    page.locator("#draftButton").click()
+    page.locator("#createFinalButton").wait_for(state="visible")
+    assert jobs()==video
+    page.locator("#createFinalButton").click()
+    page.locator("#saveReverseButton").wait_for(state="visible")
+    assert jobs()==video+sound, "draft dimensions were substituted for final dimensions"
+    with page.expect_download() as d:
+        page.locator("#saveReverseButton").click()
+    page.locator("#flowBackToEditButton").click()
+    page.locator("#qualityInput").select_option("360")
+    render(True,video+sound,15)
+    choose()  # identical filename, bytes and settings, new source generation
+    render(False,video,15)
+    page.evaluate("window.dispatchEvent(new PageTransitionEvent('pagehide'))")
+    assert page.evaluate("mediaURLs.size")==0, "source, output or probe URL leaked"
+    assert not errors and not remote,(mode,errors,remote)
+    page.close()
+    print(f"[PASS] {mode}: failed audio never auto-mutes; silent retry reuses verified MP4; "
+          "cancel + late completion, draft mismatch and same-file replacement safe",flush=True)
+
 def main():
     with tempfile.TemporaryDirectory(prefix="reverse-v05-audio-") as temp:
         directory=Path(temp)
@@ -270,6 +434,15 @@ def main():
                 if os.getenv("CHROMIUM_EXE"):opt["executable_path"]=os.environ["CHROMIUM_EXE"]
                 browser=pw.chromium.launch(**opt)
                 try:
+                    if ENABLED:
+                        # Larger than the draft cap, with the same two-tone AAC.
+                        fixture=directory/"reuse.mp4"
+                        subprocess.run(["ffmpeg","-v","error","-y","-f","lavfi","-i",
+                            "testsrc2=size=640x360:rate=30:duration=1.5","-i",str(voiced),
+                            "-map","0:v:0","-map","1:a:0","-c:v","libx264","-preset","ultrafast",
+                            "-pix_fmt","yuv420p","-c:a","copy",str(fixture)],check=True)
+                        check_audio_reuse(browser,"ST",(DIST/"index.html").as_uri(),directory,fixture)
+                        check_audio_reuse(browser,"MT",base+"/index.mt.html",directory,fixture)
                     for mode,html in (("ST","index.html"),("MT","index.mt.html")):
                         page=browser.new_page(accept_downloads=True,
                            viewport={"width":390,"height":844})

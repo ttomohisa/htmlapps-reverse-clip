@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Restore the last verified MP4, original time fields, settings and filename after an edit, a cancelled or failed render, or a draft that still needs a final render. A new source or reload clears the result.
+- Reuse the encoded video when only audio changes. Verify the AAC track before publishing the result; failed audio exports never silently become muted downloads.
+
 - Reduce nested borders and corner rounding in the editor. Keep the three timeline actions together on narrow screens.
 - Simplify the picker and header, keep the desktop footer and move version, UTC build and licensing details to the end of Help. Correct the MT isolation advice in both languages.
 - Remove invisible file-input tab stops, guard against accidental replacement while encoding, and show progress and Cancel when creating the final MP4 from a draft.

@@ -109,12 +109,30 @@ test('v0.6 720p and 1080p limits have independent explicit settings',()=>{
     assert.ok(html.includes(marker),marker);
 });
 
-test('v0.6 releases the final WASM output bytes once the preview Blob owns them',()=>{
-  assert.ok(html.includes('const outputSize=bytes.byteLength;'));
-  assert.ok(html.includes("resultBlob=new Blob([bytes],{type:'video/mp4'});"));
-  assert.ok(html.includes("bytes=null;\n          const resultVideo"));
-  assert.ok(html.includes('outputBytes:outputSize'));
-  assert.ok(html.includes('size:humanSize(result.outputBytes)'));
-  assert.ok(html.includes('function renderResultDetails()'));
-  assert.ok(!html.includes('outputBytes:bytes.byteLength'));
+test('an output owns only its immutable MP4 bytes, not mutable WASM views',async()=>{
+  const from=html.indexOf('function mp4Blob('),to=html.indexOf('async function checkVideoPreview(',from);
+  assert.ok(from>0 && to>from);
+  const wrap=runInNewContext(html.slice(from,to)+'\nmp4Blob',{Blob});
+  const storage=new Uint8Array(1024);
+  const bytes=storage.subarray(32,800);
+  assert.throws(()=>wrap(bytes),/MP4/);
+  bytes.set([102,116,121,112],4); // ftyp
+  assert.throws(()=>wrap(bytes.subarray(0,16)),/MP4/);
+  const blob=wrap(bytes);
+  storage.fill(0);
+  assert.equal(blob.size,768);
+  assert.equal(await blob.slice(4,8).text(),'ftyp');
+});
+
+test('only the same source generation and snapped video plan have the same key',()=>{
+  const from=html.indexOf('function videoPlanKey('),to=html.indexOf('function mp4Blob(',from);
+  assert.ok(from>0 && to>from);
+  const key=runInNewContext(html.slice(from,to)+'\nvideoPlanKey');
+  const capture=({generation=3,start=0,end=1,mode='reverse',width=360,height=202,fps=15,quality='360'}={})=>
+    key(generation,{...plan(start,end,fps),mode},{width,height},fps,quality);
+  assert.equal(capture(),capture({start:.01,end:1.01}));
+  for(const changed of [{generation:4},{start:.1},{end:1.1},{start:.2,end:1.2},
+    {mode:'pingpong'},{width:358},{height:200},{fps:30},{quality:'720'}]){
+    assert.notEqual(capture(),capture(changed),JSON.stringify(changed));
+  }
 });

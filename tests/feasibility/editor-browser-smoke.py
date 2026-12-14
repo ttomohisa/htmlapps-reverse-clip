@@ -59,6 +59,135 @@ def check_early_cancel(page, source):
     assert page.evaluate("() => window.probes === 2 && !document.querySelector('#audioInput').disabled")
     print('[PASS] Mid-encode controls and drops protected; early cancel restores audio detection once', flush=True)
 
+def check_restore(page, source, tmp):
+    """Only the last complete MP4 is recoverable, with its own original settings."""
+    loc = page.locator
+    page.set_viewport_size({'width':320, 'height':640})
+    page.reload()
+    loc('#sourceInput').set_input_files(source)
+    page.wait_for_function("() => !document.querySelector('#audioInput').disabled", timeout=60000)
+    restore = loc('#restoreResultButton')
+    assert restore.is_hidden()
+    loc('#rangeStart').fill('0.1')
+    loc('#rangeEnd').fill('1.3')
+    loc('#modePingpongButton').click()
+    loc('#qualityInput').select_option('720')
+    loc('#fpsInput').select_option('15')
+    loc('#audioInput').select_option('reverse')
+    loc('#reverseButton').click()
+    loc('#saveReverseButton').wait_for(timeout=120000)
+    loc('#loopResultInput').check()
+    loc('#reverseFilename').fill('前の動画')
+    with page.expect_download() as before:
+        loc('#saveReverseButton').click()
+    original = before.value.path().read_bytes()
+    assert before.value.suggested_filename == '前の動画.mp4'
+    assert 'AAC' in loc('#resultInfo').inner_text()
+    page.evaluate("""() => {
+        const runtime = window.BrowserFFmpeg;
+        window.loads = 0;
+        window.BrowserFFmpeg = {...runtime, loadEmbedded(...args) {
+            ++window.loads;
+            if (window.failNext) throw new Error('Simulated runtime failure');
+            return runtime.loadEmbedded(...args);
+        }};
+        window.released = [];
+        const revoke = URL.revokeObjectURL;
+        URL.revokeObjectURL = url => { window.released.push(url); revoke.call(URL, url); };
+    }""")
+    loc('#flowBackToEditButton').click()
+    loc('#rangeEnd').fill('1.2')
+    assert restore.is_visible(), 'a 0.1s edit lost the last completed video'
+    assert before.value.url in page.evaluate('window.released')
+    assert not loc('#resultVideo').get_attribute('src')
+    assert loc('#flowResultButton').is_disabled() and loc('#saveReverseButton').is_disabled()
+    assert loc('#shareResultButton').is_disabled()
+    assert all(term in restore.inner_text() for term in ['1.3', '往復', '640×360', '15fps', '音声あり'])
+    assert restore.bounding_box()['height'] >= 44
+    loc('#modeReverseButton').click()
+    loc('#rangeStart').fill('0')
+    loc('#fpsInput').select_option('30')
+    loc('#audioInput').select_option('none')
+    loc('#qualityInput').select_option('360')
+    # Neither an interrupted render nor a failure replaces the verified MP4.
+    page.evaluate("""() => {
+        document.querySelector('#reverseButton').click();
+        if (!document.querySelector('#restoreResultButton').hidden) throw Error('restore during render');
+        document.querySelector('#cancelReverseButton').click();
+    }""")
+    assert restore.is_visible() and loc('#resultArea').is_hidden()
+    page.evaluate('window.failNext = true')
+    loc('#reverseButton').click()
+    loc('#reverseErrorDetails').wait_for()
+    assert restore.is_visible() and loc('#flowResultButton').is_disabled()
+    loads = page.evaluate('window.loads')
+    loc('#languageButton').click()
+    assert 'Restore' in restore.inner_text() and 'Ping-pong' in restore.inner_text()
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    restore.press('Enter')
+    loc('#saveReverseButton').wait_for()
+    page.wait_for_function("() => document.querySelector('#resultVideo').readyState >= 1")
+    assert loc('#workspaceTitle').evaluate("e => document.activeElement === e")
+    assert page.evaluate('window.loads') == loads
+    assert loc('#reverseErrorDetails').is_hidden() and loc('#draftNotice').is_hidden()
+    assert loc('#resultVideo').evaluate('v => v.videoWidth === 640 && v.loop && v.paused')
+    assert loc('#modePingpongButton').get_attribute('aria-pressed') == 'true'
+    assert loc('#loopResultInput').is_checked()
+    assert 'AAC' in loc('#resultInfo').inner_text() and '15fps' in loc('#resultDimensions').inner_text()
+    assert loc('#shareResultButton').is_enabled()
+    for field, value in [('rangeStart','0.1'), ('rangeEnd','1.3'), ('qualityInput','720'),
+                         ('fpsInput','15'), ('audioInput','reverse'), ('reverseFilename','前の動画')]:
+        assert loc('#'+field).input_value() == value, field
+    with page.expect_download() as restored:
+        loc('#saveReverseButton').click()
+    assert restored.value.suggested_filename == before.value.suggested_filename
+    assert restored.value.path().read_bytes() == original
+    page.evaluate('window.failNext = false')
+    # A different draft cannot replace the final or become saveable.
+    loc('#flowBackToEditButton').click()
+    loc('#rangeEnd').fill('1.2')
+    loc('#draftButton').click()
+    loc('#createFinalButton').wait_for(timeout=120000)
+    assert loc('#saveReverseButton').is_hidden() and loc('#shareResultButton').is_hidden()
+    loc('#flowBackToEditButton').click()
+    page.set_viewport_size({'width':1360, 'height':900})
+    assert restore.is_visible()
+    restore.click()
+    assert loc('#resultTitle').evaluate("e => document.activeElement === e")
+    assert loc('#rangeEnd').input_value() == '1.3'
+    assert restored.value.url in page.evaluate('window.released')
+    # The next verified final supersedes the old one, even before download.
+    loc('#modeReverseButton').click()
+    loc('#rangeEnd').fill('1.1')
+    loc('#audioInput').select_option('none')
+    loc('#reverseButton').click()
+    loc('#saveReverseButton').wait_for(timeout=120000)
+    loc('#reverseFilename').fill('new-result')
+    loc('#rangeEnd').fill('')
+    assert restore.is_visible() and loc('#reverseButton').is_disabled()
+    loc('#sourceInput').set_input_files(source)
+    loc('#appConfirmCancel').click()
+    assert restore.is_visible() and loc('#rangeEnd').input_value() == ''
+    restore.click()
+    assert loc('#rangeEnd').input_value() == '1.1'
+    assert loc('#reverseFilename').input_value() == 'new-result'
+    assert loc('#audioInput').input_value() == 'none'
+    with page.expect_download() as latest:
+        loc('#saveReverseButton').click()
+    assert latest.value.suggested_filename == 'new-result.mp4'
+    latest_file = tmp/'new-result.mp4'
+    latest.value.save_as(latest_file)
+    latest_streams = probe(latest_file)
+    assert len(latest_streams) == 1 and int(latest_streams[0]['nb_frames']) == 15
+    loc('#rangeEnd').fill('1.2')
+    # Even a replacement with identical name, size and bytes is a new source.
+    loc('#sourceInput').set_input_files(source)
+    page.wait_for_function("() => !document.querySelector('#audioInput').disabled", timeout=60000)
+    assert restore.is_hidden() and loc('#resultArea').is_hidden() and loc('#saveReverseButton').is_disabled()
+    assert latest.value.url in page.evaluate('window.released')
+    print('[PASS] Restore after edits, cancel, failure and draft; identical MP4, no reload of encoder; source reset', flush=True)
+
+
 def main():
  with tempfile.TemporaryDirectory() as tmp:
   tmp=Path(tmp); source=tmp/'input.mp4'
@@ -303,6 +432,7 @@ def main():
      page.locator('#flowBackToEditButton').click()
      page.locator('#modeReverseButton').click()
      assert page.locator('#resultVideo').get_attribute('src')==draft_url
+     check_restore(page,source,tmp)
      assert not errors,errors
      assert not remote,remote
      print(json.dumps({'variant':variant,'30fpsFrames':video['nb_frames'],'draftWidth':dv['width'],'errors':errors,'external':remote}))
