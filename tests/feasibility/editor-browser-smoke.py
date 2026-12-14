@@ -247,6 +247,13 @@ def main():
          });
        }''')
        assert not clipped,(variant,language,width,clipped)
+       # Keep the three timeline actions in one row without shrinking their touch targets.
+       actions=page.locator('.rc-transport button').evaluate_all("""buttons=>buttons.map(button=>{
+         const {top,height}=button.getBoundingClientRect();
+         return {top,height,fits:button.scrollWidth<=button.clientWidth+1};
+       })""")
+       assert len(actions)==3 and all(a['height']>=44 and a['fits'] and abs(a['top']-actions[0]['top'])<1
+                                      for a in actions),(variant,language,width,actions)
        # Read both rectangles in one frame; scrolling can move them between API calls.
        strip,handles=page.evaluate("""() => ['#timelineFilmstrip','.rc-trim-sliders'].map(
         selector=>document.querySelector(selector).getBoundingClientRect().toJSON())""")

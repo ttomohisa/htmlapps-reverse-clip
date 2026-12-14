@@ -9,29 +9,29 @@
         "viewport": "desktop",
         "language": "ja",
         "file": "reverse-clip-desktop-ja.png",
-        "bytes": 150738,
-        "sha256": "9044a86595d69496e0cc5f3a745f6061b86af5a6432d1d3a03127ae47cf116aa"
+        "bytes": 145797,
+        "sha256": "f91677e0a936c1b4dd9896cf8b0fb9d911b0d1bd4e996e1938741656f6f84a56"
       },
       {
         "viewport": "desktop",
         "language": "en",
         "file": "reverse-clip-desktop-en.png",
-        "bytes": 137121,
-        "sha256": "b395e6cce5bb7ea7cfd5b758a7b309ed52ee99b4cc55c083f559a5f09854b436"
+        "bytes": 131863,
+        "sha256": "61934dc65ced6a7e9b4c1cf746c3a6bf03ff55dd195a9456f02a57b74e703e6b"
       },
       {
         "viewport": "mobile",
         "language": "ja",
         "file": "reverse-clip-mobile-ja.png",
-        "bytes": 70464,
-        "sha256": "d52d32cdb9d7c0655c82fd4f1f5f1e8fef3c3704f893714d54ff230c800b36de"
+        "bytes": 68311,
+        "sha256": "cc42ccec948d23e65c42b312b1e5a3ecfde3667f2bc86dbda043a612820527fc"
       },
       {
         "viewport": "mobile",
         "language": "en",
         "file": "reverse-clip-mobile-en.png",
-        "bytes": 61010,
-        "sha256": "82b98ed68ac2a2a0d61fd1e0ba76e46bbe3333242d2607f9a18bc462a8fa8644"
+        "bytes": 61776,
+        "sha256": "7c40945cdc739eb62c521d99546580e70b14491ba3f4fb853448d0de8def03e7"
       }
     ]
   },

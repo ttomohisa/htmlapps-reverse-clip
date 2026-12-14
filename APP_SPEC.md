@@ -2,6 +2,7 @@
 
 ## Editor and draft saving (unreleased)
 
+- Keep timeline actions in a single row at 320px and above in both languages, with tap targets at least 44px high. Use spacing rather than nested borders for source facts and output details. Preserve the active step, selected mode, keyboard focus, draft notice and progress indicators.
 - Lock visible input actions and ignore drops during a conversion. Use the explicit Cancel button to change a source. Late native file events must still invalidate the old job safely. Cancelling a silent job that interrupted an audio probe restarts the probe once, without selecting audio or clearing the cancellation message.
 - Label the optional audio action according to the playback mode and show checking, unavailable and missing audio next to the control. Starting the final render from a draft must reveal progress and focus Cancel.
 

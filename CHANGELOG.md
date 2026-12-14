@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Reduce nested borders and corner rounding in the editor. Keep the three timeline actions together on narrow screens.
 - Simplify the picker and header, keep the desktop footer and move version, UTC build and licensing details to the end of Help. Correct the MT isolation advice in both languages.
 - Remove invisible file-input tab stops, guard against accidental replacement while encoding, and show progress and Cancel when creating the final MP4 from a draft.
 - Restore audio detection after early cancellation of a silent export. Show unavailable audio beside the setting and name audio playback according to the mode.
