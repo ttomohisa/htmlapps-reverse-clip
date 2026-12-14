@@ -1,16 +1,20 @@
-# Real embedded-WASM browser regression (optional)
+# Real embedded-WASM browser regression
 
-With a local checkout, execute the **Windows template build** first. The resulting `dist/index.html` and `dist/index.self-extract.html` must have the pinned, SHA-256-verified Builder binary embedded.
+[Build and verify both variants](../../VERIFY_OFFLINE.md) first. Install Python Playwright, a Chromium build with H.264 support, and native FFmpeg/ffprobe on the system path. FFmpeg needs libx264 and the `-display_rotation` option for the rotation fixtures. Set `CHROMIUM_EXE` to the full path of your Chrome or Chromium executable.
 
 ```powershell
-# Python Playwright, Chromium and native FFmpeg + ffprobe are required.
-python -m playwright install chromium
+python -m pip install playwright
+python tests/feasibility/file-standalone-browser-smoke.py
 python tests/feasibility/browser-video-smoke.py
+python tests/feasibility/editor-browser-smoke.py
+python tests/feasibility/audio-browser-smoke.py
 ```
 
-The script creates a locally generated **15-second, 150-frame H.264** source with monotonic frame-color markers. It tests a **0–10-second reverse output (150 frames at 15fps, exact 10.000s)** in both standalone variants, repeated-run file integrity, a non-frame-aligned selection (0.1–9.87s → 146 frames), the original 0–5s path, cancellation/partial output, MP4 download, 390px overflow, console errors and network calls. The second HTML is tested under an *emulated Android user-agent in Linux Chromium*, which is **not a real Android device**. MP4 output is checked through native FFmpeg/ffprobe for frames, duration, codec and descending color order.
+- `file-standalone-browser-smoke.py` opens both ST files via **file://**. It checks actual MP4 downloads and rejects HTTP(S) requests.
+- `browser-video-smoke.py` serves the **readable** ST and MT files over localhost, applying COOP/COEP only to MT. It generates a **15-second, 150-frame H.264 source at 10fps** with frame-color markers. At 15fps, the 0–10s reverse output has 150 frames, 0.1–9.87s has 146, and 0–5s has 75. It checks order across chunks, repeated export, cancellation, saved files and network requests. Additional ST runs simulate Android file providers.
+- `editor-browser-smoke.py` covers the timeline, locked controls, cancelling, draft and 30fps output, and restoring a finished MP4. `audio-browser-smoke.py` verifies AAC order, silent output and video reuse.
 
-Set `CHROMIUM_EXE` to your system's Chromium binary if appropriate. These tests load standalone bytes through `about:blank`/`page.set_content`; they **do not** validate direct `file://` navigation, Android real-device performance, iPhone, HEVC MOV, input-provider permissions, or binary source/license release obligations. The large suite is opt-in to conserve Actions minutes; Node timeline tests still run in CI.
+These are desktop browser regressions, not physical phone, native sharing, media-provider permission or HDR quality tests. The standard validation workflow includes these scripts; the high-resolution endurance tests below are opt-in.
 
 ## v0.6.0 opt-in HD load / repeated export test
 
@@ -43,7 +47,7 @@ systems **proportional/unique set size (PSS/USS) sampled about every second**
 with optional `psutil`, plus Chromium JS heap after each job. RSS can
 heavily double-count shared pages across MT browser processes; PSS apportions
 shared pages but still is not a per-tab peak.
-they are **not accurate per-tab peak RAM, WASM peak memory, or a physical
+These figures are **not accurate per-tab peak RAM, WASM peak memory, or a physical
 Android/iPhone memory measurement**. The fixture is synthetic H.264,
 not representative camera VFR/HEVC/HDR footage. Results from this script
 must be explicitly copied into `docs/feasibility/G2.md` and distinguished

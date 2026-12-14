@@ -8,8 +8,8 @@ const html=read('src/index.template.html');
 const icon=read('assets/favicon.svg');
 const config=JSON.parse(read('app.config.json'));
 
-test('v1.0 UI uses product copy without development gate jargon',()=>{
-  assert.equal(config.version,'1.1.1');
+test('current UI uses product copy without development gate jargon',()=>{
+  assert.equal(config.name,'Reverse Clip');
   assert.match(config.description,/forward-and-back MP4.*browser/);
   assert.match(config.descriptionJa,/動画はブラウザ内で処理します/);
   assert.doesNotMatch(config.description,/PREPARATION|G2|G3|not released/);
@@ -33,8 +33,7 @@ test('v0.8 input hardening distinguishes short but decodable source and disclose
   assert.ok(html.includes('Multiple audio tracks cannot be selected.'));
 });
 
-test('v0.3.0 version and exact supplied 64px favicon/brand icon',()=>{
-  assert.equal(config.version,'1.1.1');
+test('exact supplied 64px favicon/brand icon',()=>{
   assert.equal(createHash('sha256').update(icon).digest('hex'),
     'd0ed25d1c017d253aaf48a3d482e6d60b97e6386edff5fa97bbf13e041af0f7e');
   assert.match(icon,/viewBox="0 0 64 64"/);
@@ -44,11 +43,13 @@ test('v0.3.0 version and exact supplied 64px favicon/brand icon',()=>{
 test('language button reads JA; app-specific header and privacy copy are bilingual',()=>{
   assert.ok(html.includes("language === 'ja' ? 'EN' : 'JA'"));
   assert.ok(!html.includes("language === 'ja' ? 'EN' : '日本語'"));
-  assert.ok(html.includes('"brandMeta": "好きな区間を逆再生MP4に"'));
+  assert.ok(!html.includes('brandMeta'));
   assert.ok(html.includes('"localBadge": "完全ローカル処理"'));
   assert.ok(html.includes('"localBadge": "Fully local processing"'));
   assert.ok(!html.includes('"footer": "逆再生の技術検証版"'));
-  assert.match(html,/<footer><span id="footerName">Reverse Clip<\/span> · <span data-i18n="footerLicense">/);
+  assert.ok(html.includes('id="footerVersion"'));
+  assert.ok(html.includes('href="https://github.com/ttomohisa/htmlapps-reverse-clip"'));
+  assert.ok(html.includes('class="about-icon"') && html.includes('GPL-2.0-or-later'));
 });
 test('selection handles, keyboard input, half-open interval plan and source playback are wired',()=>{
   for(const marker of ['id="trimStartSlider"','id="trimEndSlider"',
@@ -109,7 +110,8 @@ test('mobile workflow navigation and saved-result step are implemented with nati
   }
   assert.ok(html.includes('aria-current="step"'));
   assert.ok(html.includes('position:sticky;top:var(--header-height)'));
-  assert.ok(html.includes('#rcWorkflow[data-flow-step="result"] #reversePanel > :not(#resultArea)'));
+  assert.ok(html.includes('#rcWorkflow[data-flow-step="result"] #reversePanel{display:none!important}'));
+  assert.ok(html.includes('#rcWorkflow[data-flow-step="video"] #resultArea,'));
   assert.ok(!html.includes('position:fixed;bottom:0'));
   for(const marker of [
     "function updateFlowNavigation()","function setFlowStep(step,",
@@ -196,8 +198,9 @@ test('v0.7 result, errors, and save guidance are fully localized without false c
   assert.ok(html.includes("conversionMessageKey='reverseCancelled';"));
   assert.ok(html.includes("if(conversionMessageKey && !conversionController)"));
   assert.ok(html.includes("$('#flowAnnouncement').textContent=format('flowStepAnnouncement'"));
-  assert.ok(html.includes('"helpStep3": "Choose Reverse or Ping-pong, output quality and optional reverse audio'));
-  assert.ok(html.includes('"helpNoteBrowser": "Some Android photo/cloud providers cannot be read directly.'));
+  assert.ok(html.includes('"helpStep3": "Choose Reverse or Ping-pong, set the quality and audio'));
+  assert.ok(html.includes('"helpNoteBrowser": "On Android, try “Choose from files”'));
+  assert.ok(html.includes('Share video') && html.includes('動画を共有'));
   assert.ok(!html.includes('Audio is not yet supported.'));
   assert.ok(html.includes('"reverseDescription": "15fps · silent by default'));
   assert.ok(html.includes('"reverseDescription": "15fps・音声なしが既定'));
@@ -236,9 +239,16 @@ test('developer diagnostic and development panels are gone; relevant error detai
   assert.ok(!html.includes('困ったときの診断'));
   assert.ok(!html.includes('開発中の機能と制限'));
   assert.ok(!html.includes('実機検証中です。'));
-  assert.ok(html.includes('"introTitle": "動画の逆再生・往復再生"'));
-  assert.ok(html.includes('"introTitle": "Reverse & ping-pong video"'));
-  assert.ok(!html.includes('動画の逆再生・往復再生（実験版）'));
-  assert.ok(html.includes("$('#versionBadge').textContent='v'+APP_CONFIG.version;"));
+  assert.ok(!html.includes('versionBadge'));
+  assert.ok(html.includes("$('#footerVersion').textContent") && html.includes("$('#buildVersion').textContent"));
   assert.ok(html.includes("$('#reverseErrorDetails').open=true;"));
+});
+
+test('the introduction describes the export in both languages without a separate heading',()=>{
+  const ja='動画の一部を選んで、逆再生や往復再生のMP4を作れます。';
+  assert.ok(!html.includes('heroTitle'));
+  assert.ok(!html.includes('introTitle'));
+  assert.ok(html.includes('<p data-i18n="lead">'+ja+'</p>'));
+  assert.ok(html.includes('"lead": "'+ja+'"'));
+  assert.ok(html.includes('"lead": "Save part of a video as an MP4 that plays backward or forward and back."'));
 });

@@ -1,5 +1,30 @@
 # Reverse Clip / 動画逆再生 — APP_SPEC.md
 
+## v1.2.0 — editor, MP4 export and distribution
+
+This section supersedes the historical release plans below. Earlier gates are archived evidence, not claims of current device support.
+
+- At 15fps, short tail segments must not cause non-monotonic decode timestamps when reverse chunks are joined. Preserve the selected frame range and order, frame and memory caps, and the requested audio. Check both silent and AAC exports at fractional boundaries on ST and isolated MT.
+- Publish the version in `app.config.json` only on an increase on `main`. Tag the exact push SHA. Validate the four HTML files, ST/MT dependency and self-extract manifests, MIT license, GPL source and addendum links, release notes and checksums. Retry only missing draft assets; never move a tag or overwrite existing downloads. Pages is a separate deployment. Release and Pages builds use the commit time (UTC); ordinary local builds use the build clock.
+- Open the ST files directly or host the MT files with cross-origin isolation and SharedArrayBuffer. All variants require DecompressionStream to unpack the embedded runtime.
+
+### Editor and draft saving
+
+- Editing invalidates the active result immediately: detach the player, revoke its URL and disable Save, Share and mobile Result navigation. Keep one immutable, verified export for the current source generation. “Restore last MP4” / 「前の完成版に戻す」 is an explicit editor action. It restores the original time fields (not frame-snapped times), mode, quality, fps, audio, preview loop, filename, download-request status and MP4 without invoking the encoder. Stop source playback and focus the restored result.
+- A new exportable MP4 replaces this slot, including a verified draft that matches the requested output. Nonmatching drafts, cancellation and failures do not overwrite it. Confirm replacement of an undownloaded result even when it is no longer visible. Never attach an old output to a different source, including a reselected file with the same name and size. Release references on source replacement and page exit. No persistent media, editor state or output history.
+- Keep at most one verified video-only MP4 and its optional matching AAC segment in memory for audio changes. Reuse only for the same source generation, snapped start and end, mode, frame rate, quality preset and actual output dimensions. Reuse the same Blob for silent output. Changing audio still requires an explicit Create action. Validate the requested AAC track and output preview before enabling export. A failed audio render may leave a verified video to retry, never a silent substitute. A smaller or slower draft must not displace a full-size video.
+- Acceptance: compare restored file bytes, editor fields, filename and encode invocations. For audio toggles, compare compressed H.264 samples and decoded frames, track counts and audio order. Exercise cancellation, deliberate failures, source replacement and memory cleanup on offline ST and isolated MT. Check mobile and desktop, both languages, keyboard focus, and no requests for user media.
+
+- Keep timeline actions in a single row at 320px and above in both languages, with tap targets at least 44px high. Use spacing rather than nested borders for source facts and output details. Preserve the active step, selected mode, keyboard focus, draft notice and progress indicators.
+- Lock visible input actions and ignore drops during a conversion. Use the explicit Cancel button to change a source. Late native file events must still invalidate the old job safely. Cancelling a silent job that interrupted an audio probe restarts the probe once, without selecting audio or clearing the cancellation message.
+- Label the optional audio action according to the playback mode and show checking, unavailable and missing audio next to the control. Starting the final render from a draft must reveal progress and focus Cancel.
+
+- Desktop widths of 880px and above place source and timeline beside output settings and conversion actions. Phones retain the Video, Edit and Result steps and provide a keyboard-accessible jump to output settings. Start/end handles overlay the source filmstrip. File facts and processing notes are available through disclosures, with errors and recovery actions visible in the editor.
+- Repeatedly selecting the current playback mode preserves the verified result and edited filename. Switching to another mode removes it from the active preview until explicitly restored.
+- Select 5s from here selects up to five seconds on the editor’s 0.1s grid. At the end of the source, select the remaining interval or the final 0.5s if less remains.
+- A valid source interval can be previewed independently of the encoder limits. Offer a one-click return to 15fps when that resolves a frame-rate constraint. Keep the interval and other settings.
+- A verified draft with the selected output dimensions, frame rate and audio can be downloaded or shared using its existing MP4. A differing draft still requires a final render before export.
+
 ## 2026-11-20 — v1.1.1 editor and distribution regression fixes
 
 - While an encoder job is active, numeric start/end inputs, both range handles, quality/fps/audio options, and mode controls are disabled. A user can intentionally stop the job via Cancel conversion. Settings regain their previous availability after completion, cancellation or failure.
@@ -24,14 +49,18 @@ Acceptance: synthetic ST/MT real MP4 tests for 30fps reverse/ping-pong/AAC and d
 
 - Publish `pages-dist/index.mt.html` as a byte-identical copy of `dist/index.mt.html` so Browser Kitty can import the latest deployed main build without the Pages Service Worker bootstrap.
 - Preserve the ST Pages root and the Service Worker-isolated `/mt/` route. The raw MT file is for hosts supplying cross-origin isolation headers, not direct use on GitHub Pages or `file://`; the existing MT readiness guard remains unchanged.
-- Do not change app/runtime versions, pinned binaries, release assets, CSP, or runtime behavior. Browser Kitty's importer configuration is maintained separately.
+- The raw MT route does not change the pinned binaries or CSP. Browser Kitty's importer configuration is maintained separately.
 
 ## Phone footer and final Help metadata
 
-- Hide only the informational footer at the existing 600px phone workflow boundary. Keep functional navigation and the canonical local-processing badge. Move the existing build disclosure, including its fixed ST/MT build variant label, intact to final Help content; preserve metadata access and modal scroll locking.
-- Versions, runtime binaries, security policy and fixed release assets are unchanged. This source change does not update the Browser Kitty v1.0.0 release pin.
+- Keep the untruncated app name, language switcher and Help in the header. Keep the footer (version, app MIT, repository) and local-processing badge off phones (up to 600px and short coarse-pointer landscape). Retain the three functional steps at 600px and below.
+- Use the downward drop icon only for the desktop picker. Keep Choose video / Record video and a separate unfiltered file picker on small and touch-landscape screens. Hidden native inputs must not add keyboard stops.
+- End Help with About this app: version, application MIT text, ST/MT mode, UTC build time and distinct third-party licenses. Keep the Pages-only isolation helper separate from the bundled GPL runtime. MT help must explain isolation even after switching language; only ST supports direct offline opening. Keep the dialog scrollable and lock background scrolling.
+- Runtime binaries, security policy and previous release assets are unchanged.
 
-> **Status:** v0.9.0 RC準備中（main統合済み、従来Gate G2/G3未合格、アプリのタグ・正式リリース未実施。Builder専用WASMは公開済み）  
+## 履歴：初回公開前の仕様と検証記録
+
+> **当時の状況:** v0.9.0 RC準備中（main統合済み、従来Gate G2/G3未合格、アプリのタグ・正式リリース未実施。Builder専用WASMは公開済み）
 > **作成日:** 2026-10-11  
 > **目標版:** v1.0.0  
 > **アプリ名:** Reverse Clip / 動画逆再生（仮称）  

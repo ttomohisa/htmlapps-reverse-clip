@@ -1,40 +1,40 @@
 {
-  "note": "Actual v1.1.0 editor screenshots in Chromium; not physical-device testing.",
+  "note": "Actual responsive timeline editor in Chromium at desktop and phone viewport sizes.",
   "evidence": {
     "source": "Locally generated deterministic 384x216 30fps 2s motion sample; editor view, not output verification",
-    "app": "Reverse Clip v1.1.0 editor improvements (unreleased)",
+    "app": "Reverse Clip responsive timeline editor (unreleased)",
     "runtime": "single-thread Chrome (not Android/iPhone QA)",
     "screenshots": [
       {
         "viewport": "desktop",
         "language": "ja",
         "file": "reverse-clip-desktop-ja.png",
-        "bytes": 103599,
-        "sha256": "07e60ef7dae80456f0d915ec5059c827f6aa4614abe80c97301709338254d674"
+        "bytes": 145797,
+        "sha256": "f91677e0a936c1b4dd9896cf8b0fb9d911b0d1bd4e996e1938741656f6f84a56"
       },
       {
         "viewport": "desktop",
         "language": "en",
         "file": "reverse-clip-desktop-en.png",
-        "bytes": 94019,
-        "sha256": "4353056172e301ecf9a184fb88b714668d8c2aed25997cadb611282449c58ba0"
+        "bytes": 131863,
+        "sha256": "61934dc65ced6a7e9b4c1cf746c3a6bf03ff55dd195a9456f02a57b74e703e6b"
       },
       {
         "viewport": "mobile",
         "language": "ja",
         "file": "reverse-clip-mobile-ja.png",
-        "bytes": 60320,
-        "sha256": "301b8c9cfa7866768c5b387902fd7eea9d1a03168829762b24129b9a3691aa99"
+        "bytes": 68311,
+        "sha256": "cc42ccec948d23e65c42b312b1e5a3ecfde3667f2bc86dbda043a612820527fc"
       },
       {
         "viewport": "mobile",
         "language": "en",
         "file": "reverse-clip-mobile-en.png",
-        "bytes": 54181,
-        "sha256": "52c20b89a011bf01cad663d70671c94845167068b9ad83e783269944a1e56d18"
+        "bytes": 61776,
+        "sha256": "7c40945cdc739eb62c521d99546580e70b14491ba3f4fb853448d0de8def03e7"
       }
     ]
   },
-  "capture_date": "2026-11-06",
+  "capture_date": "2026-12-14",
   "capture_command": "CHROMIUM_EXE=/path/to/chromium python tests/feasibility/editor-screenshots.py"
 }

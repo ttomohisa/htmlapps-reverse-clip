@@ -30,6 +30,15 @@ on:
       - "scripts/build-self-extract.ps1"
       - "scripts/verify-self-extract.ps1"
       - ".github/workflows/build-standalone.yml"
+      - ".github/workflows/release.yml"
+      - ".github/workflows/deploy-pages.yml"
+      - "docs/release/*_RELEASE_NOTES.md"
+      - "THIRD_PARTY_NOTICES.md"
+      - "LICENSE"
+      - "README*"
+      - "VERIFY_OFFLINE.md"
+      - "CHANGELOG.md"
+      - "APP_SPEC.md"
 
 permissions:
   contents: read
@@ -60,11 +69,18 @@ jobs:
 
       - name: Build and verify standalone HTML
         shell: pwsh
-        run: ./scripts/check-repository.ps1
+        run: |
+          $env:SOURCE_DATE_EPOCH = git show -s --format=%ct HEAD
+          if ($LASTEXITCODE -ne 0 -or !$env:SOURCE_DATE_EPOCH) { throw 'Missing commit timestamp' }
+          ./scripts/check-repository.ps1
 
       - name: Verify pinned ST and MT runtime bytes
         shell: pwsh
         run: node --test ./tests/feasibility/threading-distribution.test.mjs ./tests/feasibility/release-lock-guard.test.mjs ./tests/feasibility/release-import-mock.test.mjs
+
+      - name: Test release staging and retry with mock GitHub responses
+        shell: pwsh
+        run: node --test tests/feasibility/release-publication.test.mjs
 
       - name: Verify ST and MT Pages staging
         shell: pwsh
@@ -86,6 +102,9 @@ jobs:
             dist/dependency-manifest.mt.json
             pages-dist/**
             dist/self-extract-manifest.json
+            dist/self-extract-manifest.mt.json
+            dist/build-size-report.json
+            dist/build-size-report.mt.json
             dist/.nojekyll
           if-no-files-found: error
           retention-days: 14

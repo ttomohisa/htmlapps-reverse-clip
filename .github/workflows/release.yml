@@ -1,0 +1,105 @@
+name: Publish Reverse Clip standalone Release
+
+# PRs exercise the staging and publication tests in build-standalone.yml.
+# The separate Pages deployment also runs for ordinary, non-release changes.
+on:
+  push:
+    branches: [main]
+    paths: [app.config.json]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reverse-clip-release-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: github.repository == 'ttomohisa/htmlapps-reverse-clip'
+    runs-on: windows-latest
+    timeout-minutes: 25
+    outputs:
+      changed: ${{ steps.plan.outputs.changed }}
+      tag: ${{ steps.plan.outputs.tag }}
+      digest: ${{ steps.stage.outputs.digest }}
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+      - name: Compare the previous main version with the pushed commit
+        id: plan
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: node scripts/release-assets.mjs plan
+      - name: Validate Windows PowerShell compatibility
+        if: steps.plan.outputs.changed == 'true'
+        shell: powershell
+        run: .\scripts\check-powershell-syntax.ps1
+      - name: Build both variants with a reproducible commit timestamp
+        if: steps.plan.outputs.changed == 'true'
+        shell: pwsh
+        run: |
+          $env:SOURCE_DATE_EPOCH = git show -s --format=%ct HEAD
+          if ($LASTEXITCODE -ne 0 -or !$env:SOURCE_DATE_EPOCH) { throw 'Missing commit timestamp' }
+          ./scripts/check-repository.ps1
+          node --test tests/feasibility/threading-distribution.test.mjs tests/feasibility/rc-readiness.test.mjs tests/feasibility/release-publication.test.mjs
+      - name: Check downloadable HTML, manifests, notices and checksums
+        id: stage
+        if: steps.plan.outputs.changed == 'true'
+        run: node scripts/release-assets.mjs stage
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: upload
+        if: steps.plan.outputs.changed == 'true'
+        with:
+          name: reverse-clip-release-${{ github.run_id }}-${{ github.run_attempt }}
+          path: release-dist/
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    needs: prepare
+    if: >-
+      github.repository == 'ttomohisa/htmlapps-reverse-clip' &&
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      needs.prepare.outputs.changed == 'true'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.prepare.outputs.artifact }}
+          merge-multiple: true
+          path: release-dist
+      - name: Check tag, stage missing files and verify every byte before publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_DIGEST: ${{ needs.prepare.outputs.digest }}
+        run: node scripts/publish-release.mjs
+      - name: Verify anonymous public downloads
+        env:
+          TAG: ${{ needs.prepare.outputs.tag }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for file in release-dist/*; do
+            name="${file##*/}"
+            curl -fsSL --retry 4 --retry-all-errors --max-time 60 \
+              "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$name" -o "$RUNNER_TEMP/$name"
+            cmp "$file" "$RUNNER_TEMP/$name"
+          done
+          echo "Verified https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG" >> "$GITHUB_STEP_SUMMARY"

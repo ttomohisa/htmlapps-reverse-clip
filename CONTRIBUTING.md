@@ -15,12 +15,18 @@
 
 1. Update `APP_SPEC.md` before changing behavior.
 2. Modify `src/index.template.html`, configuration, or build scripts.
-3. Do not edit generated `dist/index.html`.
+3. Do not edit generated `dist/`, `pages-dist/`, `release-dist/` or repository-root HTML files.
 4. For dependency changes, use `scripts/sync-dependency-lock.ps1` / `scripts/update-dependency.ps1` and review upstream release notes. Scheduled dependency Issues are notifications, not approval to upgrade.
-5. Run `scripts/check-repository.ps1`.
+5. Run `scripts/check-powershell-syntax.ps1`, then `scripts/check-repository.ps1`.
 6. Review `dist/build-size-report.json` for unexpected size growth.
-7. Test direct local opening and the main user flow, including a user-edited export filename when applicable.
+7. Test both ST files directly and both MT files on an isolated host, including a user-edited export filename. See [offline verification](VERIFY_OFFLINE.md).
 8. Update README files, changelog, notices, and security documentation when relevant.
+
+## Standalone releases
+
+Increase the stable `version` in `app.config.json` only for a release. Update the changelog, download instructions and matching notes (for example, `docs/release/V120_RELEASE_NOTES.md` for `1.2.0`). After building, run `node --test tests/feasibility/release-publication.test.mjs` with Node 24. It uses mock GitHub responses, never a real tag. To inspect the 12 files locally, run `node scripts/release-assets.mjs stage`.
+
+Only the [release workflow](.github/workflows/release.yml) on a version increase pushed to `main` can publish. It creates or verifies a public tag at that push before creating a draft, then checks every draft download before publishing. Retry the original run for a transient failure. Only missing files or rechecked empty upload placeholders on the same draft may be retried. Investigate any tag, notes or byte mismatch; do not replace a tag or clobber assets. [Pages](.github/workflows/deploy-pages.yml) deploys independently.
 
 ## Pull requests
 

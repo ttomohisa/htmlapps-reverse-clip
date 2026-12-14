@@ -4,7 +4,10 @@ param(
   [Parameter(Mandatory = $true)]
   [string]$OutputPath,
   [string]$AppName = "Standalone app",
-  [string]$AppNameJa = "Standalone app"
+  [string]$AppNameJa = "Standalone app",
+  [ValidateSet("single-thread","multi-thread")][string]$Variant = "single-thread",
+  [string]$AppVersion = "",
+  [string]$GeneratedAtUtc = [DateTime]::UtcNow.ToString("o")
 )
 
 $ErrorActionPreference = "Stop"
@@ -224,10 +227,12 @@ $outputDirectory = Split-Path -Parent $OutputPath
 New-Item -ItemType Directory -Force -Path $outputDirectory | Out-Null
 [System.IO.File]::WriteAllBytes($OutputPath, $wrapperBytes)
 
-$manifestPath = Join-Path $outputDirectory "self-extract-manifest.json"
+$manifestName = if ($Variant -eq "multi-thread") { "self-extract-manifest.mt.json" } else { "self-extract-manifest.json" }
+$manifestPath = Join-Path $outputDirectory $manifestName
 $manifest = [ordered]@{
   schemaVersion = 1
-  generatedAtUtc = [DateTime]::UtcNow.ToString("o")
+  generatedAtUtc = $GeneratedAtUtc
+  app = [ordered]@{ version = $AppVersion }
   source = [ordered]@{
     path = [System.IO.Path]::GetFileName($InputPath)
     bytes = $sourceBytes
@@ -247,6 +252,8 @@ $manifest = [ordered]@{
     faviconInherited = $true
   }
   runtime = [ordered]@{
+    threading = $Variant
+    requiresCrossOriginIsolation = ($Variant -eq "multi-thread")
     decompressor = "DecompressionStream"
     networkRequired = $false
   }

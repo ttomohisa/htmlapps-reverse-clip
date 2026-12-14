@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.2.0]
+
+- Fix 15fps reverse exports failing at the MP4 join for some fractional selections, including 2.1 seconds. Rebalance short chunks without changing the selected frames.
+- Generate separate ST/MT self-extract manifests, update offline verification and include both sets of manifests with the downloads.
+- Replace fixed-version publication jobs with a main-only release on a version increase. Verify checksums, matching source notices and tag identity before publishing; a retry never overwrites an existing download.
+
+- Restore the last verified MP4, original time fields, settings and filename after an edit, a cancelled or failed render, or a draft that still needs a final render. A new source or reload clears the result.
+- Reuse the encoded video when only audio changes. Verify the AAC track before publishing the result; failed audio exports never silently become muted downloads.
+- Reduce nested borders and corner rounding in the editor. Keep the three timeline actions together on narrow screens.
+- Simplify the picker and header, keep the desktop footer and move version, UTC build and licensing details to the end of Help. Correct the MT isolation advice in both languages.
+- Remove invisible file-input tab stops, guard against accidental replacement while encoding, and show progress and Cancel when creating the final MP4 from a draft.
+- Restore audio detection after early cancellation of a silent export. Show unavailable audio beside the setting and name audio playback according to the mode.
+- Place the timeline directly on the thumbnails, keep desktop export controls beside the video, and add a shortcut to output settings on phones.
+- Preserve completed MP4s when the active mode is selected again.
+- Select up to five seconds from the playhead in one action, including near the end of a video.
+- Preview the source selection independently of export settings and switch to 15fps when that resolves the issue.
+- Save or share an existing draft directly when it matches the requested output.
+
 ## [1.1.1]
 
 - Disable all trim, quality, mode, fps and audio controls during conversion; the explicit Cancel control is the only supported way to stop an encode before changing settings.

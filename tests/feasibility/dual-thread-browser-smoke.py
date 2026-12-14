@@ -472,8 +472,9 @@ def main():
                         # brand image. The header describes the app, not ST/MT.
                         assert page.locator("link[rel=icon]").get_attribute("href") == \
                             page.locator("#appBrandIcon").get_attribute("src")
-                        assert "ST/MT" not in page.locator(".brand-meta").inner_text()
-                        assert " · " not in page.locator(".brand-meta").inner_text()
+                        assert page.locator(".app-header .brand").inner_text().strip() in ("動画逆再生", "Reverse Clip")
+                        assert page.locator(".app-header .brand-meta, #versionBadge").count() == 0
+                        assert page.locator("#footerVersion").text_content() == "v" + page.locator("#buildVersion").text_content()
 
                         # The language-toggle text must be JA rather than 日本語,
                         # independent of which locale the test browser starts in.
