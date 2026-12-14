@@ -11,6 +11,54 @@ class Handler(SimpleHTTPRequestHandler):
   self.send_header('Cross-Origin-Opener-Policy','same-origin');self.send_header('Cross-Origin-Embedder-Policy','require-corp');super().end_headers()
 def probe(path):
  return json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-of','json',str(path)]))['streams']
+def check_early_cancel(page, source):
+    """Control only the initial audio check; the normal edit flow uses real WASM."""
+    page.evaluate("""() => {
+      window.probes = 0;
+      window.BrowserFFmpeg = {
+        loadEmbedded: async () => ({
+          dispose() {},
+          async run({args, signal}) {
+            if (args[0] !== '--inspect-audio') throw Error('unexpected render');
+            if (++window.probes === 1)
+              await new Promise(resolve => signal.addEventListener('abort', resolve, {once:true}));
+            return {exitCode:0, files:[{data:new TextEncoder().encode(
+              JSON.stringify({audio:{codec:'aac', channels:2}}))}]};
+          }
+        })
+      };
+    }""")
+    page.locator('#sourceInput').set_input_files(source)
+    page.wait_for_function('() => window.probes === 1')
+    # Start and cancel a silent render in one tick, before WASM is ready.
+    def cancel():
+        return page.evaluate("""() => {
+          const byId = id => document.getElementById(id);
+          byId('reverseButton').click();
+          const locked = ['pickButton','captureButton','fileFallbackButton'].every(id => byId(id).disabled);
+          for (const count of [1, 2]) {
+            const transfer = new DataTransfer();
+            for (let i=0; i<count; i++)
+              transfer.items.add(new File(['bad'], 'drop.mp4', {type:'video/mp4'}));
+            byId('dropZone').dispatchEvent(new DragEvent('drop', {dataTransfer:transfer, cancelable:true}));
+          }
+          const running = !byId('cancelReverseButton').hidden;
+          byId('cancelReverseButton').click();
+          return {locked, running, source:byId('sourceName').textContent};
+        }""")
+    expected = {'locked':True, 'running':True, 'source':source.name}
+    first = cancel()
+    assert first == expected, first
+    page.wait_for_function("() => window.probes === 2 && !document.querySelector('#audioInput').disabled", timeout=5000)
+    assert page.locator('#audioInput').input_value() == 'none'
+    assert page.locator('#audioInput').get_attribute('aria-describedby') == 'audioNotice'
+    assert page.locator('#cancelReverseButton').is_hidden() and page.locator('#resultArea').is_hidden()
+    assert '中止' in page.locator('#reverseStatus').inner_text()
+    assert page.locator('#pickButton').is_enabled()
+    assert cancel() == expected
+    assert page.evaluate("() => window.probes === 2 && !document.querySelector('#audioInput').disabled")
+    print('[PASS] Mid-encode controls and drops protected; early cancel restores audio detection once', flush=True)
+
 def main():
  with tempfile.TemporaryDirectory() as tmp:
   tmp=Path(tmp); source=tmp/'input.mp4'
@@ -30,6 +78,8 @@ def main():
      page.on('pageerror',lambda e:errors.append(str(e)))
      page.on('request',lambda r:remote.append(r.url) if r.url.startswith('http') and not r.url.startswith('http://127.0.0.1:') else None)
      page.goto(f'http://127.0.0.1:{server.server_port}/dist/{variant}')
+     check_early_cancel(page, source)
+     page.reload()
      page.locator('#sourceInput').set_input_files(source)
      page.wait_for_function("() => document.querySelector('#loadStatus').dataset.phase==='ready'")
      page.wait_for_function("() => document.querySelectorAll('#timelineFilmstrip img').length===8",timeout=30000)
@@ -93,6 +143,7 @@ def main():
      page.locator('#rangeStart').fill('2')
      page.locator('#rangeEnd').fill('4')
      page.wait_for_function("() => !document.querySelector('#audioInput').disabled",timeout=60000)
+     assert '往復' in page.locator('#audioReverseOption').text_content()
      page.locator('#audioInput').select_option('reverse')
      page.locator('#reverseButton').click()
      page.wait_for_function("() => !document.querySelector('#resultArea').hidden",timeout=120000)
@@ -132,9 +183,17 @@ def main():
      assert not any(s['codec_type']=='audio' for s in draft_streams)
      assert not page.locator('#shareResultButton').is_visible()
      page.locator('#createFinalButton').click()
+     assert page.evaluate("""() => {
+       const cancel=document.querySelector('#cancelReverseButton');
+       const progress=document.querySelector('#reverseProgress');
+       return cancel===document.activeElement &&
+         cancel.getBoundingClientRect().top>=document.querySelector('#rcFlowNav').getBoundingClientRect().bottom &&
+         progress.getBoundingClientRect().bottom<=innerHeight;
+     }"""), 'Rendering from a draft must bring progress and Cancel into view'
      page.wait_for_function("() => !document.querySelector('#resultArea').hidden",timeout=120000)
      assert not page.locator('#draftNotice').is_visible() and page.locator('#saveReverseButton').is_visible()
      page.locator('#flowBackToEditButton').click();page.locator('#modeReverseButton').click()
+     assert '逆再生' in page.locator('#audioReverseOption').text_content()
      page.locator('#reverseButton').click()
      # Cancellation leaves no stale draft/final or thumbnail output.
      page.locator('#cancelReverseButton').click()
@@ -178,6 +237,16 @@ def main():
       for width in [320,390,1360]:
        page.set_viewport_size({'width':width,'height':900 if width==1360 else 700})
        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),(variant,language,width)
+       clipped=page.evaluate('''() => {
+         const ctx=document.createElement('canvas').getContext('2d');
+         return [...document.querySelectorAll('.rc-settings label:not([hidden]) select')].flatMap(select=>{
+           const style=getComputedStyle(select);
+           ctx.font=style.font;
+           const space=select.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight)-20;
+           return [...select.options].filter(o=>ctx.measureText(o.text).width>space+1).map(o=>o.text);
+         });
+       }''')
+       assert not clipped,(variant,language,width,clipped)
        # Read both rectangles in one frame; scrolling can move them between API calls.
        strip,handles=page.evaluate("""() => ['#timelineFilmstrip','.rc-trim-sliders'].map(
         selector=>document.querySelector(selector).getBoundingClientRect().toJSON())""")

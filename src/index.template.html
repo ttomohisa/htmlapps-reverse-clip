@@ -34,6 +34,8 @@
     body {
       margin: 0;
       min-height: 100vh;
+      display: flex;
+      flex-direction: column;
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans JP", "Yu Gothic UI", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
@@ -76,39 +78,15 @@
       box-shadow: var(--shadow-sm);
     }
     .brand-mark img { width: 100%; height: 100%; display: block; }
-    .brand-copy { min-width: 0; }
     .brand-name {
+      min-width: 0;
       margin: 0;
       font-size: 17px;
-      font-weight: inherit;
-      line-height: 1.2;
+      line-height: 1.4;
       letter-spacing: .01em;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      overflow-wrap: anywhere;
     }
-    .version-badge {
-      display: inline-flex;
-      align-items: center;
-      margin-left: 7px;
-      padding: 1px 6px;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      color: var(--muted);
-      background: var(--surface-muted);
-      font-size: 11px;
-      font-weight: 650;
-      vertical-align: 2px;
-    }
-    .brand-meta {
-      margin: 2px 0 0;
-      color: var(--muted);
-      font-size: 12px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .header-actions { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+    .header-actions { flex-shrink: 0; margin-left: auto; display: flex; align-items: center; gap: 12px; }
     .button {
       border: 1px solid var(--line);
       background: var(--surface);
@@ -162,6 +140,7 @@
     .header-icon-button svg { width: 20px; height: 20px; }
     .main {
       width: min(1180px, 100%);
+      flex: 1 0 auto;
       margin: 0 auto;
       padding: 22px clamp(14px, 2.8vw, 30px) 54px;
     }
@@ -243,11 +222,33 @@
     .card p { margin: 0; color: var(--muted); font-size: 12px; }
     details { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); overflow: hidden; box-shadow: var(--shadow-sm); }
     summary { cursor: pointer; padding: 14px 16px; font-weight: 720; }
-    .build-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 0 16px 16px; }
-    .build-item { padding: 11px; border-radius: 10px; background: var(--surface-muted); }
-    .build-item span { display: block; color: var(--muted); font-size: 10px; }
-    .build-item strong { display: block; overflow-wrap: anywhere; font-size: 12px; }
-    footer { width: min(1180px, 100%); margin: 0 auto; padding: 0 clamp(14px, 2.8vw, 30px) 34px; color: var(--muted); font-size: 12px; }
+    .build-details { border:0;border-radius:0;background:transparent; margin-top:22px;border-top:1px solid var(--line);border-bottom:1px solid var(--line); }
+    .build-details>summary { display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 2px;cursor:pointer;list-style:none;font-size:14px;font-weight:650;color:var(--text); }
+    .build-details>summary::-webkit-details-marker { display:none; }
+    .build-details>summary:hover { color:var(--accent); }
+    .about-icon { width:19px;height:19px;flex:0 0 auto;color:var(--accent); }
+    .about-chevron { width:16px;height:16px;flex:0 0 auto;margin-left:auto;color:var(--muted); }
+    .build-details[open] .about-chevron { transform:rotate(180deg); }
+    .about-list { margin:0;padding:0 2px 10px; }
+    .about-row { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);align-items:baseline;gap:8px 14px;padding:11px 0; }
+    .about-row+.about-row { border-top:1px solid var(--line); }
+    .about-row dt { color:var(--muted);font-size:12px; }
+    .about-row dd { margin:0;min-width:0;overflow-wrap:anywhere;text-align:right;font-size:13px;font-weight:550; }
+    .about-row dd#buildVersion { font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums; }
+    .about-row dd#builtAt { font-size:12px;font-variant-numeric:tabular-nums; }
+    .license-details { border:0;border-radius:0;background:transparent; border-top:1px solid var(--line); }
+    .license-details>summary { min-height:44px;padding:12px 2px;color:var(--accent);cursor:pointer;font-size:12px;font-weight:600; }
+    .license-text, .dialog-body .license-text { margin:0 0 14px;padding:0 2px;color:var(--muted);font-family:inherit;font-size:12px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere; }
+    footer { width:min(1180px,100%);margin:0 auto;padding:0 clamp(14px,2.8vw,30px) 32px;color:var(--muted);font-size:12px; }
+    .footer-inner { display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;border-top:1px solid var(--line);padding-top:12px; }
+    .footer-meta { display:flex;align-items:center;gap:8px; }
+    .footer-link { display:inline-flex;align-items:center;gap:5px;color:inherit;text-decoration:none; }
+    .footer-link:hover { text-decoration:underline; }
+    .footer-link:focus-visible { outline:3px solid var(--focus);outline-offset:3px; }
+    .footer-link svg { width:15px;height:15px; }
+    .build-details, .license-details { box-shadow:none; }
+    .build-details summary:focus-visible { outline-offset:-3px; }
+    .license-text a { color:var(--accent); }
     /* Reusable toast / Undo component. Canonical source: components/toast.html */
     .app-toast {
       position: fixed; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 60;
@@ -406,14 +407,12 @@
       .local-badge { align-self: flex-start; }
       .workspace-head, .section-head { align-items: stretch; flex-direction: column; }
       .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .build-grid { grid-template-columns: 1fr; }
     }
     @media (max-width: 520px) {
       :root { --header-height: 58px; }
       .header-inner { padding-block: 8px; }
       .brand-mark { width: 34px; height: 34px; border-radius: 10px; }
       .brand-name { font-size: 15px; }
-      .brand-meta { display: none; }
       .header-actions { gap: 11px; }
       .language-button { padding-block: 6px; }
       .header-icon-button { padding-block: 6px; }
@@ -571,8 +570,9 @@
       .rc-actions .button{width:100%}
     }
     @media (max-width: 600px) { body > footer { display: none; } }
-    #helpDialog .help-build { margin-top:20px; padding-top:12px; border-top:1px solid var(--line); color:var(--muted); font-size:11px; overflow-wrap:anywhere; }
-    #helpDialog .help-build .build-grid { grid-template-columns:minmax(0,1fr); }
+    @media (pointer: coarse) and (max-height: 600px) {
+      .local-badge, body > footer { display:none; }
+    }
 
     /* Media, timeline, then export: the DOM keeps the same reading order at every width. */
     .rc-editor-layout, .rc-result-media, .rc-result-controls, #videoArea, #reversePanel { min-width:0; }
@@ -587,6 +587,13 @@
     .rc-drop { padding:30px 16px; background:#f6faf8; border:1px dashed #8daa9e; }
     .rc-drop h3 { font-size:20px; }
     .rc-drop .button-row { max-width:370px; }
+    .rc-drop button:disabled { opacity:.55; cursor:not-allowed; }
+    @media (max-width: 767px), (pointer: coarse) and (max-height: 600px) {
+      .rc-drop .rc-import-title, .rc-drop .rc-import-icon { display:none; }
+      .rc-drop { padding:8px 0 0; background:transparent; border:0; }
+      .rc-drop h3:has(.rc-import-title) { margin:0; }
+      .rc-drop p { margin-bottom:12px; }
+    }
     .rc-source-status:has(#loadStatus[data-phase="empty"]),
     .rc-source-status:has(#loadStatus[data-phase="ready"]) { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
     .rc-trim { background:var(--surface); padding:0; margin:14px 0 6px; border:0; }
@@ -623,6 +630,8 @@
     .rc-grid.rc-settings { grid-template-columns:1fr; gap:8px; }
     .rc-settings label { display:grid; grid-template-columns:minmax(68px,1fr) minmax(0,2fr); align-items:center; }
     .rc-settings label span { font-size:13px; color:var(--text); }
+    .rc-settings select { font-size:14px; }
+    #audioNotice { margin:6px 0; }
     .rc-output-summary { margin:14px 0 4px; }
     #rangeNotice { margin:5px 0 9px; }
     #reverseStatus { margin:10px 0 4px; font-size:13px; }
@@ -638,6 +647,7 @@
     .header-icon-button, .language-button { min-width:40px; min-height:44px; }
     select:focus-visible { outline:3px solid var(--focus); outline-offset:2px; }
     @media(min-width:601px){
+      #rcWorkflow:has(#videoArea[hidden]) { padding:0; border:0; box-shadow:none; background:transparent; }
       #rcWorkflow .workspace-head { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
       #rcWorkflow:has(#videoArea:not([hidden])) .rc-drop { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 16px; align-items:center; padding:0 0 14px; margin-bottom:16px; background:transparent; border:0; border-bottom:1px solid var(--line); border-radius:0; text-align:left; }
       #rcWorkflow:has(#videoArea:not([hidden])) .rc-drop.is-dragover { background:var(--accent-soft); }
@@ -664,8 +674,6 @@
       #rcWorkflow[data-flow-step="edit"] .rc-output-jump { display:inline-flex; align-items:center; gap:4px; min-height:44px; padding:4px; font:inherit; font-size:13px; font-weight:650; color:var(--accent); background:none; border:0; cursor:pointer; }
       .rc-output-jump svg { width:15px; height:15px; }
       #settingsHeading { scroll-margin-top:calc(var(--header-height) + 64px); }
-      .rc-drop #fileActionHeading { display:none; }
-      .rc-drop p { margin-bottom:12px; }
       .rc-flow-nav { margin:0 -12px 10px; padding:3px 12px 5px; gap:0; }
       .rc-flow-nav button { border:0; border-bottom:3px solid transparent; border-radius:0; background:transparent; }
       .rc-flow-nav button[aria-current="step"] { background:transparent; border-color:var(--accent); }
@@ -686,10 +694,7 @@
         <div class="brand-mark" aria-hidden="true">
           <img id="appBrandIcon" src="__APP_ICON_DATA_URI__" alt="">
         </div>
-        <div class="brand-copy">
-          <h1 class="brand-name"><span id="brandName">Reverse Clip</span><span class="version-badge" id="versionBadge">v0.1.0</span></h1>
-          <p class="brand-meta"><span data-i18n="brandMeta">好きな区間を逆再生MP4に</span></p>
-        </div>
+        <h1 class="brand-name" id="brandName">Reverse Clip</h1>
       </div>
       <div class="header-actions">
         <button class="language-button" id="languageButton" type="button" aria-label="Switch language">EN</button>
@@ -732,15 +737,15 @@
       <path d="M16 11v10m-4-4 4 4 4-4"/>
     </svg>
     <h3 id="fileActionHeading"><span class="rc-import-title" data-i18n="dropTitle">動画をここにドロップ</span><span class="rc-swap-title" data-i18n="swapVideo">動画を変更</span></h3>
-    <p data-i18n="dropHint">MP4 / MOV · 上限1GiB · ファイルは送信しません</p>
+    <p data-i18n="dropHint">MP4 / MOV · 最大1 GiB · H.264 MP4推奨</p>
     <div class="button-row rc-center">
       <button class="button primary" type="button" id="pickButton" data-i18n="pick">動画を選ぶ</button>
-      <button class="button" type="button" id="captureButton" data-i18n="capture">撮影して取り込む</button>
+      <button class="button" type="button" id="captureButton" data-i18n="capture">撮影する</button>
     </div>
     <button class="file-fallback-button" id="fileFallbackButton" type="button" data-i18n="fileFallback">ファイルから選択</button>
-    <input class="sr-only" id="fileFallbackInput" type="file">
-    <input class="sr-only" id="sourceInput" type="file" accept="video/mp4,video/quicktime,.mp4,.m4v,.mov">
-    <input class="sr-only" id="captureInput" type="file" accept="video/*" capture="environment">
+    <input hidden id="fileFallbackInput" type="file">
+    <input hidden id="sourceInput" type="file" accept="video/mp4,video/quicktime,.mp4,.m4v,.mov">
+    <input hidden id="captureInput" type="file" accept="video/*" capture="environment">
   </div>
   <div class="rc-source-status">
     <p class="rc-status" id="loadStatus" role="status" aria-live="polite" data-phase="empty" data-i18n="nothingSelected">動画がまだ選択されていません。</p>
@@ -802,10 +807,11 @@
       </div>
       <div class="rc-grid rc-settings">
         <label hidden><span data-i18n="modeLabel">作成モード</span><select id="modeInput" disabled><option value="reverse" data-i18n="modeReverse">逆再生</option><option id="pingpongOption" value="pingpong" data-i18n="modePingpong" disabled>往復再生</option></select></label>
-        <label><span data-i18n="qualityLabel">予定の画質</span><select id="qualityInput" disabled><option value="360" data-i18n="qualityStandard">長辺360px</option><option value="720" data-i18n="qualityHigh">長辺720px</option><option value="1280" data-i18n="qualityHdPilot">標準720p級（試験）</option><option value="1920" data-i18n="qualityFullHdPilot">高画質1080p級（試験）</option></select></label>
-        <label><span data-i18n="fpsLabel">なめらかさ</span><select id="fpsInput" disabled><option value="15" data-i18n="fps15">15fps（標準）</option><option value="30" data-i18n="fps30">30fps（試験・最大5秒）</option></select></label>
-        <label><span data-i18n="audioModeLabel">音声</span><select id="audioInput" disabled><option value="none" data-i18n="audioNone">音声なし（既定）</option><option id="audioReverseOption" value="reverse" data-i18n="audioReverseOption" disabled>音声も逆再生（準備中）</option></select></label>
+        <label><span data-i18n="qualityLabel">出力画質</span><select id="qualityInput" disabled><option value="360" data-i18n="qualityStandard">長辺360px</option><option value="720" data-i18n="qualityHigh">長辺720px</option><option value="1280" data-i18n="qualityHdPilot">720p級（試験）</option><option value="1920" data-i18n="qualityFullHdPilot">1080p級（試験）</option></select></label>
+        <label><span data-i18n="fpsLabel">なめらかさ</span><select id="fpsInput" disabled><option value="15" data-i18n="fps15">15fps（標準）</option><option value="30" data-i18n="fps30">30fps（最大5秒）</option></select></label>
+        <label><span data-i18n="audioModeLabel">音声</span><select id="audioInput" disabled aria-describedby="audioNotice"><option value="none" data-i18n="audioNone">音声なし（既定）</option><option id="audioReverseOption" value="reverse" disabled>音声も逆再生</option></select></label>
       </div>
+      <p id="audioNotice" class="rc-hint" role="status" hidden></p>
       <p id="outputSummary" class="rc-output-summary" role="status"></p>
       <p id="rangeNotice" class="rc-hint" role="status" aria-live="polite"></p>
       <button id="restoreFpsButton" class="button" type="button" data-i18n="restoreFps" hidden>15fpsに戻す</button>
@@ -821,7 +827,6 @@
         <summary data-i18n="renderNotes">処理の詳細</summary>
         <p id="reverseDescription" data-i18n="reverseDescription" class="rc-hint">15fps・音声なしが既定。対応動画では音声も逆再生できます。最大10秒（1080p級は5秒）。</p>
         <p id="memoryEstimate" class="rc-hint"></p>
-        <p id="audioNotice" class="rc-hint" data-i18n="audioPreparingNotice">音声トラックを確認しています。音声なしでもMP4を作成できます。</p>
       </details>
     </section>
   </div>
@@ -854,7 +859,7 @@
     
   </main>
 
-  <footer><span id="footerName">Reverse Clip</span> · <span data-i18n="footerLicense">アプリ MIT / FFmpeg・x264 GPL</span> · <span data-i18n="footerNote">動画の処理はブラウザー内で完結</span></footer>
+  <footer><div class="footer-inner"><div class="footer-meta"><span id="footerVersion">—</span><span aria-hidden="true">·</span><span>MIT License</span></div><a class="footer-link" href="https://github.com/ttomohisa/htmlapps-reverse-clip" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.82a9.6 9.6 0 0 1 2.5.34c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>GitHub</a></div></footer>
   <div class="app-toast" id="appToast" role="status" aria-live="polite" aria-atomic="true" data-tone="default">
     <span class="app-toast-message" id="appToastMessage"></span>
     <button class="app-toast-action" id="appToastAction" type="button" hidden></button>
@@ -886,35 +891,68 @@
     </div>
     <div class="dialog-body">
       <!-- APP:HELP:BEGIN -->
-  <h3 data-i18n="helpBasicsTitle">使い方</h3>
-  <ol>
-  <li data-i18n="helpStep1">動画を選択します。可能な端末では撮影からも取り込めます。</li>
-  <li data-i18n="helpStep2">元動画の下のサムネイルにあるハンドルで区間を選びます。スマホでは「出力設定へ」から作成操作に移れます。</li>
-  <li data-i18n="helpStep3">再生モード・画質・対応する場合は音声を選んでMP4を作成し、結果を確認して保存します。</li>
-  </ol>
-  <p data-i18n="editorHelp"></p>
-  <p data-i18n="draftHelp"></p>
-  <h3 data-i18n="helpPrivacyTitle">プライバシー</h3>
-  <p data-i18n="helpPrivacyBody">動画は端末内で読み込み、アプリから送信しません。診断ファイルはユーザーの操作時のみ端末へ保存します。</p>
-  <h3 data-i18n="helpNotesTitle">制限と注意</h3>
-  <ul>
-    <li data-i18n="helpNoteReplace">保存前のMP4がある状態で別の動画を選ぶと、結果を破棄するか確認します。</li>
-    <li data-i18n="helpNoteDuringConversion">MP4の作成中は区間や画質などの設定を変更できません。止める場合は「処理を中止」を使ってください。</li>
-    <li data-i18n="helpNoteStorage">ブラウザーの制限によってMOVやHEVCをプレビューできない場合があります。</li>
-    <li data-i18n="helpNoteBrowser">Androidの一部の写真・クラウドの動画は直接読み込めないため、64MiB以下で必要な場合だけ端末メモリ内へ一時コピーして再試行します。</li>
-    <li data-i18n="helpNoteTemplate">10秒への拡張は検証中です。予期しないフレーム数の出力は保存できません。</li>
-  </ul>
-  <p id="helpOffline" class="dialog-note" data-i18n="helpOffline">単一HTMLはローカルで開けます。動画のアップロードは不要です。</p>
-<!-- APP:HELP:END -->
-      <section class="help-build"><details>
-        <summary data-i18n="buildInfo">Build information</summary>
-        <div class="build-grid">
-          <div class="build-item"><span data-i18n="appVersion">App version</span><strong id="buildVersion">—</strong></div>
-          <div class="build-item"><span data-i18n="builtAt">Built at</span><strong id="builtAt">—</strong></div>
-          <div class="build-item"><span data-i18n="dependencies">Embedded dependencies</span><strong id="dependencyCount">0</strong></div>
-          <div class="build-item"><span data-i18n="runtimeThreading">処理方式</span><strong id="runtimeModeLabel">ST</strong></div>
-        </div>
-      </details></section>
+        <h3 data-i18n="helpBasicsTitle">使い方</h3>
+        <ol>
+          <li data-i18n="helpStep1">動画を選ぶか、カメラで撮影します。</li>
+          <li><span data-i18n="helpStep2">タイムラインの両端を動かすか、開始と終了の秒数を入力します。</span><span class="rc-mobile-only" data-i18n="helpMobileJump">「出力設定へ」で設定に移れます。</span></li>
+          <li data-i18n="helpStep3">逆再生か往復再生を選び、画質と音声を設定します。MP4を作成し、再生してから保存します。</li>
+        </ol>
+        <p data-i18n="editorHelp">「ここから5秒」で再生位置から最大5秒を選べます。残りが0.5秒未満なら、末尾の0.5秒を選びます。</p>
+        <p data-i18n="draftHelp">「仕上がりを試す」は長辺360px以下・15fps・音声なし。出力設定と同じなら、そのまま保存できます。</p>
+        <h3 data-i18n="helpPrivacyTitle">プライバシー</h3>
+        <p data-i18n="helpPrivacyBody">動画は端末内で処理し、サーバーには送りません。「動画を共有」で共有先を選んだときだけ、その相手やアプリにMP4を渡します。</p>
+        <h3 data-i18n="helpNotesTitle">制限と注意</h3>
+        <ul>
+          <li data-i18n="helpNoteTemplate">初期設定は15fps・音声なし。区間は0.5〜10秒（5秒超は試験対応）。1080pと30fpsは5秒までで、30fpsは長辺720px以下の設定で使えます。</li>
+          <li data-i18n="helpNoteDuringConversion">作成中に動画や設定を変えるには、先に「処理を中止」を押してください。</li>
+          <li data-i18n="helpNoteReplace">再読み込みで編集内容や未保存のMP4は消えます。動画を替える前に保存してください。</li>
+          <li data-i18n="helpNoteStorage">MOVやHEVCはブラウザーによって再生できません。</li>
+          <li data-i18n="helpNoteBrowser">Androidで読み込めないときは「ファイルから選択」をお試しください。直接読めない動画は64 MiB以下に限り、端末のメモリに一時コピーして再試行します。</li>
+        </ul>
+        <p id="helpOffline" class="dialog-note"></p>
+        <details class="build-details">
+          <summary>
+            <svg class="about-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".8" fill="currentColor" stroke="none"/></svg>
+            <span data-i18n="buildInfo">アプリ情報</span>
+            <svg class="about-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <dl class="about-list">
+            <div class="about-row"><dt data-i18n="appVersion">バージョン</dt><dd id="buildVersion">—</dd></div>
+            <div class="about-row"><dt data-i18n="appLicense">ライセンス</dt><dd>MIT License</dd></div>
+            <div class="about-row"><dt data-i18n="runtimeThreading">処理方式</dt><dd id="runtimeModeLabel">—</dd></div>
+            <div class="about-row"><dt data-i18n="builtAt">生成日時</dt><dd id="builtAt">—</dd></div>
+          </dl>
+          <details class="license-details">
+            <summary data-i18n="licenseTextTitle">ライセンス全文</summary>
+            <pre class="license-text" id="appLicenseText">MIT License
+
+Copyright (c) 2026 ttomohisa
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre>
+          </details>
+          <details class="license-details">
+            <summary data-i18n="thirdPartyTitle">使用ライブラリ</summary>
+            <p class="license-text">FFmpeg n9.0.1 / x264 (WASM) · GPL-2.0-or-later<br><a href="https://github.com/ttomohisa/htmlapps-ffmpeg-wasm-builder/releases/tag/video-reverse-v1.10.6" target="_blank" rel="noopener noreferrer" data-i18n="sourceLink">ソースコードとライセンス</a></p>
+            <p class="license-text">coi-serviceworker 0.1.7 · MIT<br><span data-i18n="pagesOnly">GitHub Pages の MT 版のみ。単一HTMLには含まれません。</span></p>
+          </details>
+        </details>
+      <!-- APP:HELP:END -->
     </div>
   </dialog>
 
@@ -1031,7 +1069,6 @@
 
       const translations = {
   "ja": {
-    "brandMeta": "好きな区間を逆再生MP4に",
     "helpTitle": "使い方と注意事項",
     "close": "閉じる",
     "settingsHeading": "出力設定",
@@ -1041,8 +1078,8 @@
     "sourceVideoLabel": "元動画のプレビュー",
     "resultReverseVideoLabel": "逆再生MP4のプレビュー",
     "resultPingpongVideoLabel": "往復再生MP4のプレビュー",
-    "editorHelp": "使いたい場面で「ここから5秒」を押すと、現在位置から最大5秒を選べます。末尾に0.5秒も残っていないときは最後の0.5秒を選びます。開始・終了の個別指定、拡大、元動画の範囲再生も使えます。30fpsは長辺720px以下・5秒までです。",
-    "draftHelp": "「仕上がりを試す」は長辺360px以下・15fps・音声なしの試作です。出力設定と一致すればそのまま保存できます。異なる場合は「この設定でMP4を作成」を押してください。結果は繰り返し再生でき、対応端末では共有先を選べます。",
+    "editorHelp": "「ここから5秒」で再生位置から最大5秒を選べます。残りが0.5秒未満なら、末尾の0.5秒を選びます。",
+    "draftHelp": "「仕上がりを試す」は長辺360px以下・15fps・音声なし。出力設定と同じなら、そのまま保存できます。",
     "selectFive": "ここから5秒",
     "fiveSecondTail": "末尾まで0.5秒未満のため、最後の0.5秒を選びました。",
     "restoreFps": "15fpsに戻す",
@@ -1058,7 +1095,7 @@
     "modePingpongHint": "通常再生 → 逆再生",
     "fpsLabel": "なめらかさ",
     "fps15": "15fps（標準）",
-    "fps30": "30fps（試験・最大5秒）",
+    "fps30": "30fps（最大5秒）",
     "fpsLimit": "30fpsは長辺720px以下・選択区間5秒までです。画質・区間・なめらかさを変更してください。",
     "outputSummary": "出力予定：{width} × {height}px・{fps}fps ／ 選択区間は最大{max}秒",
     "boundaryInvalid": "開始と終了の間は0.5秒以上必要です。反対側の位置を調整してから指定してください。",
@@ -1088,8 +1125,8 @@
     "flowReplaceTitle": "作成したMP4を破棄しますか？",
     "flowReplaceMessage": "まだダウンロードしていない結果があります。別の動画を読み込むと、このMP4は使えなくなります。",
     "flowReplaceConfirm": "動画を入れ替える",
-    "helpNoteReplace": "保存前のMP4がある状態で別の動画を選ぶと、結果を破棄するか確認します。",
-    "helpNoteDuringConversion": "MP4の作成中は区間や画質などの設定を変更できません。止める場合は「処理を中止」を使ってください。",
+    "helpNoteReplace": "再読み込みで編集内容や未保存のMP4は消えます。動画を替える前に保存してください。",
+    "helpNoteDuringConversion": "作成中に動画や設定を変えるには、先に「処理を中止」を押してください。",
     "flowOutputDimensions": "出力：{width} × {height}px・{fps}fps",
     "workspaceTitle": "動画を読み込む",
     "workspaceBody": "ブラウザー内でプレビューして短い範囲を選びます。",
@@ -1098,7 +1135,7 @@
     "jumpToSettings": "出力設定へ",
     "dropHint": "MP4 / MOV · 最大1 GiB · H.264 MP4推奨",
     "pick": "動画を選ぶ",
-    "capture": "撮影して取り込む",
+    "capture": "撮影する",
     "nothingSelected": "動画がまだ選択されていません。",
     "loading": "動画の情報を読み込んでいます…",
     "loaded": "動画を読み込みました。",
@@ -1131,12 +1168,11 @@
     "audioModeLabel": "音声",
     "audioNone": "音声なし（既定）",
     "audioReverseOption": "音声も逆再生",
-    "audioPreparingNotice": "音声トラックを確認しています。音声なしでもMP4を作成できます。",
-    "audioCheckingLater": "選択動画の音声トラックを確認しています。",
-    "audioPresent": "対応する音声トラックが見つかりました。音声も逆再生できます。",
-    "audioAbsent": "この動画に音声はありません。音声なしのMP4を作成します。",
+    "audioPingpongOption": "音声も往復再生",
+    "audioCheckingLater": "音声トラックを確認しています。",
+    "audioAbsent": "この動画には音声がありません。",
     "audioUnavailable": "音声付き出力は、この動画と実行環境でまだ利用できません。",
-    "audioUnknown": "音声トラックを確認できません。動画を端末に保存し直すか、音声なしで保存してください。",
+    "audioUnknown": "音声を読み込めません。端末に保存し直すか、音声なしで作成してください。",
     "audioLoading": "選択動画の音声を確認しています…",
     "audioEncoding": "選択区間の音声を変換中… {progress}%",
     "audioMuxing": "映像とAAC音声を結合中… {progress}%",
@@ -1148,8 +1184,8 @@
     "qualityLabel": "出力画質",
     "qualityStandard": "長辺360px",
     "qualityHigh": "長辺720px",
-    "qualityHdPilot": "最大1280 × 720px（試験）",
-    "qualityFullHdPilot": "最大1920 × 1080px（試験）",
+    "qualityHdPilot": "720p級（試験）",
+    "qualityFullHdPilot": "1080p級（試験）",
     "rangeHdPilotWarning": "720p級（短辺最大720px・長辺最大1280px、最大10秒）の試験設定です。実機の安定性は未確認です。",
     "rangeFullHdPilotWarning": "1080p級（短辺最大1080px・長辺最大1920px、最大5秒）の試験設定です。実機メモリ負荷は未検証です。",
     "rangeHdPilotTooLong": "720p級は最大10秒です。",
@@ -1159,22 +1195,25 @@
     "rangeTooLong": "区間は最大10秒までです。自動で短くすることはありません。",
     "memoryNotice": "各区間で保持する映像フレームの概算: 最大約{mib}MiB（実際のメモリ使用量はこれより大きくなります）",
     "helpBasicsTitle": "使い方",
-    "helpStep1": "動画を選択します。可能な端末では撮影からも取り込めます。",
-    "helpStep2": "元動画の下のサムネイルにあるハンドルか秒数入力で区間を調整し、「区間を再生」で確認します。スマホでは「出力設定へ」から作成操作に移れます。",
-    "helpStep3": "モード・画質・必要に応じて音声を選び、MP4を作成します。結果を再生してから保存できます。",
+    "helpStep1": "動画を選ぶか、カメラで撮影します。",
+    "helpStep2": "タイムラインの両端を動かすか、開始と終了の秒数を入力します。",
+    "helpMobileJump": "「出力設定へ」で設定に移れます。",
+    "helpStep3": "逆再生か往復再生を選び、画質と音声を設定します。MP4を作成し、再生してから保存します。",
     "helpPrivacyTitle": "プライバシー",
-    "helpPrivacyBody": "動画は端末内で処理し、アプリから外部へ送信しません。生成したMP4は保存操作でダウンロードします。",
+    "helpPrivacyBody": "動画は端末内で処理し、サーバーには送りません。「動画を共有」で共有先を選んだときだけ、その相手やアプリにMP4を渡します。",
     "helpNotesTitle": "制限と注意",
-    "helpNoteStorage": "ブラウザーの制限によってMOVやHEVCをプレビューできない場合があります。",
-    "helpNoteBrowser": "Androidの一部の写真・クラウドからは動画を直接読み込めない場合があります。64MiB以下で直接読めないときだけ端末のメモリに一時コピーして再試行します。外部には送信しません。",
-    "helpNoteTemplate": "10秒対応は実験中です。各区間のフレーム数を確認し、問題があれば出力しません。5秒超は端末によって時間がかかる場合があります。",
-    "helpOffline": "単一HTMLはローカルでも開けます。動画のアップロードは不要です。",
-    "buildInfo": "ビルド情報",
-    "appVersion": "アプリの版数",
+    "helpNoteStorage": "MOVやHEVCはブラウザーによって再生できません。",
+    "helpNoteBrowser": "Androidで読み込めないときは「ファイルから選択」をお試しください。直接読めない動画は64 MiB以下に限り、端末のメモリに一時コピーして再試行します。",
+    "helpNoteTemplate": "初期設定は15fps・音声なし。区間は0.5〜10秒（5秒超は試験対応）。1080pと30fpsは5秒までで、30fpsは長辺720px以下の設定で使えます。",
+    "helpOffline": "ST版は保存したHTMLをオフラインで開けます。",
+    "buildInfo": "アプリ情報",
+    "appVersion": "バージョン",
+    "appLicense": "ライセンス",
+    "licenseTextTitle": "ライセンス全文",
+    "thirdPartyTitle": "使用ライブラリ",
+    "sourceLink": "ソースコードとライセンス",
+    "pagesOnly": "GitHub Pages の MT 版のみ。単一HTMLには含まれません。",
     "builtAt": "生成日時",
-    "dependencies": "内包依存数",
-    "footerLicense": "アプリ MIT / FFmpeg・x264 GPL",
-    "footerNote": "動画の処理はブラウザー内で完結",
     "fileFallback": "ファイルから選択",
     "runtimeThreading": "処理方式",
     "confirmTitle": "確認",
@@ -1221,11 +1260,10 @@
     "stVariant": "標準版（ST）",
     "mtVariant": "マルチスレッド版（MT）",
     "mtUnavailable": "マルチスレッド版を使うには対応ブラウザーと専用のWebサーバー設定が必要です。GitHub PagesのMTページを開き直すか、標準版をご利用ください。",
-    "mtHelpOffline": "マルチスレッド版はWebサーバーの安全な設定が必要です。HTML単体をfile://で開く場合は標準（ST）版を使用してください。動画は外部に送信しません。"
+    "mtHelpOffline": "MT版にはクロスオリジン分離に対応したWebサーバーが必要です。HTMLを直接開くときはST版を使ってください。"
   },
   "en": {
-    "brandMeta": "Reverse moments from your videos",
-    "helpTitle": "How to use & limitations",
+    "helpTitle": "How to use & notes",
     "close": "Close",
     "settingsHeading": "Output settings",
     "renderNotes": "Processing details",
@@ -1234,8 +1272,8 @@
     "sourceVideoLabel": "Source video preview",
     "resultReverseVideoLabel": "Reversed MP4 preview",
     "resultPingpongVideoLabel": "Ping-pong MP4 preview",
-    "editorHelp": "Use “Select 5s from here” to select up to five seconds from the playhead. With less than half a second left, it selects the last half-second. You can also mark each boundary, zoom in and play the source selection. The 30fps setting supports up to 720px long edge and five seconds.",
-    "draftHelp": "Try a draft renders at up to 360px long edge, 15fps and without audio. If it matches your output settings, you can save it immediately. Otherwise, use “Create MP4 with these settings”. Loop the result to check the join or choose a sharing destination on supported devices.",
+    "editorHelp": "“Select 5s from here” starts at the playhead. If less than half a second remains, it selects the last half-second.",
+    "draftHelp": "“Try a draft” makes a silent 15fps clip (up to 360px on the long edge). If it matches your settings, save it without rendering again.",
     "selectFive": "Select 5s from here",
     "fiveSecondTail": "Less than half a second remained, so the last half-second is selected.",
     "restoreFps": "Switch to 15fps",
@@ -1251,7 +1289,7 @@
     "modePingpongHint": "Forward → backward",
     "fpsLabel": "Frame rate",
     "fps15": "15fps (standard)",
-    "fps30": "30fps (experimental; up to 5s)",
+    "fps30": "30fps (max 5s)",
     "fpsLimit": "30fps requires long edge ≤720px and a selection up to 5 seconds. Change quality, range or frame rate.",
     "outputSummary": "Planned output: {width} × {height}px · {fps}fps / selection up to {max}s",
     "boundaryInvalid": "Start and end must be at least 0.5 seconds apart. Adjust the other boundary first.",
@@ -1281,8 +1319,8 @@
     "flowReplaceTitle": "Discard the generated MP4?",
     "flowReplaceMessage": "This MP4 has not been downloaded yet. Loading another video will discard the result.",
     "flowReplaceConfirm": "Replace video",
-    "helpNoteReplace": "When an MP4 has not been downloaded, choosing another video asks before discarding it.",
-    "helpNoteDuringConversion": "While creating an MP4, editing controls are disabled. Use Cancel conversion to stop before changing the settings.",
+    "helpNoteReplace": "Save before reloading or switching videos. Reloading clears your edits and unsaved MP4.",
+    "helpNoteDuringConversion": "To change the video or settings during export, use “Cancel conversion” first.",
     "flowOutputDimensions": "Output: {width} × {height}px · {fps}fps",
     "workspaceTitle": "Load a video",
     "workspaceBody": "Preview locally and select a short section.",
@@ -1319,17 +1357,16 @@
     "previewSelectionButton": "Play selection",
     "trimPreviewPlaying": "Playing the selected source interval",
     "previewSelectionFailed": "Could not play the selected part of the source video.",
-    "rangeStartLabel": "Start (seconds)",
-    "rangeEndLabel": "End (seconds)",
+    "rangeStartLabel": "Start (s)",
+    "rangeEndLabel": "End (s)",
     "audioModeLabel": "Audio",
     "audioNone": "No audio (default)",
     "audioReverseOption": "Reverse audio too",
-    "audioPreparingNotice": "Checking the source audio track. You can also create a silent MP4.",
-    "audioCheckingLater": "Checking this video's audio track.",
-    "audioPresent": "A supported audio track was found. Its audio can also be reversed.",
-    "audioAbsent": "This video has no audio; export will be silent.",
+    "audioPingpongOption": "Ping-pong audio",
+    "audioCheckingLater": "Checking the source audio track.",
+    "audioAbsent": "This video has no audio track.",
     "audioUnavailable": "Audio export is not yet available for this source and runtime.",
-    "audioUnknown": "Could not inspect this video's audio track. Try a locally saved copy, or export without sound.",
+    "audioUnknown": "Cannot read the audio track. Try a local copy or export without sound.",
     "audioLoading": "Checking the selected audio stream…",
     "audioEncoding": "Processing the selected audio… {progress}%",
     "audioMuxing": "Joining video and AAC audio… {progress}%",
@@ -1341,8 +1378,8 @@
     "qualityLabel": "Output quality",
     "qualityStandard": "Long edge 360px",
     "qualityHigh": "Long edge 720px",
-    "qualityHdPilot": "Up to 1280 × 720px (experimental)",
-    "qualityFullHdPilot": "Up to 1920 × 1080px (experimental)",
+    "qualityHdPilot": "720p (pilot)",
+    "qualityFullHdPilot": "1080p (pilot)",
     "rangeHdPilotWarning": "Experimental 720p-class (short edge max 720px, long edge max 1280px), up to 10 seconds; phone reliability unverified.",
     "rangeFullHdPilotWarning": "Experimental 1080p-class (short edge max 1080px, long edge max 1920px), up to 5 seconds; phone RAM use unverified.",
     "rangeHdPilotTooLong": "720p-class is limited to 10 seconds.",
@@ -1352,22 +1389,25 @@
     "rangeTooLong": "The maximum segment is 10 seconds. The app will not shorten your selection automatically.",
     "memoryNotice": "Approximate buffered frames per segment: up to ~{mib}MiB (actual RAM use is higher).",
     "helpBasicsTitle": "How to use",
-    "helpStep1": "Choose a video, or record one where supported.",
-    "helpStep2": "Drag the handles on the thumbnail strip or enter start and end times. Use Play selection to check the source. On a phone, use Go to output to reach the export controls.",
-    "helpStep3": "Choose Reverse or Ping-pong, output quality and optional reverse audio when supported. Create the MP4, preview the result and save it.",
+    "helpStep1": "Choose a video or record one if your device supports it.",
+    "helpStep2": "Move the handles on the timeline or enter start and end times.",
+    "helpMobileJump": "Tap “Go to output” to reach the settings.",
+    "helpStep3": "Choose Reverse or Ping-pong, set the quality and audio, then create, preview and save the MP4.",
     "helpPrivacyTitle": "Privacy",
-    "helpPrivacyBody": "Your video is processed in the browser and is not uploaded by the app. Saving the generated MP4 starts a browser download.",
+    "helpPrivacyBody": "Your video is processed in the browser. The app only passes the MP4 to another app or person if you select a destination with “Share video”.",
     "helpNotesTitle": "Limitations",
-    "helpNoteStorage": "MOV or HEVC preview may be unavailable depending on the browser.",
-    "helpNoteBrowser": "Some Android photo/cloud providers cannot be read directly. Only if direct access fails, a file up to 64 MiB may be temporarily copied in browser memory to retry. Nothing is uploaded.",
-    "helpNoteTemplate": "10-second support is experimental. Chunks with unexpected frame counts are rejected. More than 5 seconds may take longer or fail on some phones.",
-    "helpOffline": "The standalone HTML also opens locally without uploading files.",
-    "buildInfo": "Build information",
-    "appVersion": "App version",
+    "helpNoteStorage": "Some browsers cannot play MOV or HEVC video.",
+    "helpNoteBrowser": "On Android, try “Choose from files” if a video will not open. If direct access fails, files up to 64 MiB may be temporarily copied into memory to retry.",
+    "helpNoteTemplate": "The default is 15fps without sound. Select 0.5–10s (over 5s is experimental). Both 1080p and 30fps are limited to 5s. For 30fps, choose a long edge of 720px or less.",
+    "helpOffline": "The saved ST HTML works offline.",
+    "buildInfo": "About this app",
+    "appVersion": "Version",
+    "appLicense": "License",
+    "licenseTextTitle": "Full license text",
+    "thirdPartyTitle": "Third-party software",
+    "sourceLink": "Source code and licenses",
+    "pagesOnly": "Only on GitHub Pages /mt/. Not bundled with the standalone HTML.",
     "builtAt": "Built at",
-    "dependencies": "Embedded dependencies",
-    "footerLicense": "App MIT / FFmpeg and x264 GPL",
-    "footerNote": "Video processing stays in the browser",
     "fileFallback": "Choose from files",
     "runtimeThreading": "Processing mode",
     "confirmTitle": "Confirm",
@@ -1414,7 +1454,7 @@
     "stVariant": "Standard (ST)",
     "mtVariant": "Multi-thread (MT)",
     "mtUnavailable": "Multi-thread mode requires a supported browser and cross-origin isolation. Reload the GitHub Pages MT page or use the standard single-thread build.",
-    "mtHelpOffline": "The multi-thread build needs cross-origin isolation from a configured web server. Use the ST HTML for direct file:// access. Videos are not uploaded."
+    "mtHelpOffline": "MT requires a web server with cross-origin isolation. Use the ST build to open the HTML file directly."
   }
 };
       const storageKeys = { language: APP_CONFIG.slug + ':language' };
@@ -1556,6 +1596,8 @@
         // A conversion may take minutes on a phone. Do not allow Video
         // navigation to hide its progress and Cancel controls mid-job.
         const busy=Boolean(conversionController);
+        for (const id of ['pickButton','captureButton','fileFallbackButton'])
+          $('#'+id).disabled=busy;
         const canResult = canEdit && flowResultReady();
         if (flowStep === 'edit' && !canEdit) flowStep='video';
         if (flowStep === 'result' && !canResult) flowStep=canEdit?'edit':'video';
@@ -2141,7 +2183,7 @@
         // audio-track probe runs. Only choosing audio requires a known codec.
         $('#reverseButton').disabled = !safe || Boolean(conversionController) ||
                                        preparing || unreadable || !threadingReady();
-        if (!conversionController && !state.conversion)
+        if (!conversionController && !state.conversion && !conversionMessageKey)
           $('#reverseStatus').textContent =
             translate(!threadingReady()?'mtUnavailable':unreadable?'reverseSourceUnreadable':preparing?'reverseSourcePreparing':
                       safe?'reverseReady':'reverseInvalid');
@@ -2432,10 +2474,10 @@
         const canUseAudio=Boolean(AUDIO_MUX_ENABLED && state.audioChecked && state.audioPresent);
         $('#audioInput').disabled=!state.ready || Boolean(conversionController) || !canUseAudio;
         $('#audioReverseOption').disabled=Boolean(conversionController) || !canUseAudio;
-        $('#audioNotice').textContent=translate(!AUDIO_MUX_ENABLED?'audioPreparingNotice':
-          !state.audioChecked?'audioCheckingLater':
-          state.audioPresent?'audioPresent':
-          state.audioInspectionError?'audioUnknown':'audioAbsent');
+        $('#audioReverseOption').textContent=translate(isPingpong?'audioPingpongOption':'audioReverseOption');
+        $('#audioNotice').hidden=canUseAudio || !state.ready;
+        $('#audioNotice').textContent=canUseAudio?'':translate(!AUDIO_MUX_ENABLED?'audioUnavailable':
+          !state.audioChecked?'audioCheckingLater':state.audioInspectionError?'audioUnknown':'audioAbsent');
       }
       function onAudioModeChanged() {
         if(conversionController)return;
@@ -2487,7 +2529,6 @@
         $('#languageButton').setAttribute('aria-label',language === 'ja' ? '英語に切り替え' : 'Switch to Japanese');
         document.title = language === 'ja' ? APP_CONFIG.nameJa : APP_CONFIG.name;
         $('#brandName').textContent = language === 'ja' ? APP_CONFIG.nameJa : APP_CONFIG.name;
-        $('#footerName').textContent = language === 'ja' ? APP_CONFIG.nameJa : APP_CONFIG.name;
         // Preserve the specific validation/decoder failure across JA/EN
         // switching. A previously failed source must not look empty or ready.
         setStatus(state.sourcePhase === 'error' ? (state.sourceErrorKey || 'cantRead') :
@@ -2549,6 +2590,10 @@
           try{state.audioInspectRunner.dispose();}catch(_){}
           state.audioInspectRunner=null;
         }
+      }
+      function resumeAudioInspection() {
+        if(AUDIO_MUX_ENABLED && state.ready && !state.audioChecked && !state.audioInspectController)
+          void inspectSourceAudio();
       }
       function resetConversion() {
         conversionEpoch+=1;
@@ -2630,6 +2675,10 @@
         $('#reverseProgress').hidden=false;
         $('#reverseProgress').value=0;
         $('#reverseStatus').textContent=translate('reverseLoading');
+        // The draft's final-export button disappears when we return to Edit.
+        const cancelButton=$('#cancelReverseButton');
+        cancelButton.focus({preventScroll:true});
+        cancelButton.scrollIntoView({block:'center',behavior:'instant'});
         const started=performance.now(), logs=[];
         let inputMode=state.copiedInput?'memory':'workerfs';
         let allChunks=[],currentStage='wasm-load', currentChunkIndex=-1;
@@ -2920,8 +2969,7 @@
             $('#cancelReverseButton').hidden=true;
             $('#reverseProgress').hidden=true;
             rangeInfo();
-            if(AUDIO_MUX_ENABLED && state.ready && !state.audioChecked &&
-               !state.audioInspectController)void inspectSourceAudio();
+            resumeAudioInspection();
           }
         }
       }
@@ -2989,11 +3037,16 @@
       $('#sourceInput').addEventListener('change',e=>{void chooseFile(e.target.files?.[0]);e.target.value='';});$('#fileFallbackButton').addEventListener('click',()=>$('#fileFallbackInput').click());$('#fileFallbackInput').addEventListener('change',e=>{void chooseFile(e.target.files?.[0]);e.target.value='';});
       $('#captureInput').addEventListener('change',e=>{void chooseFile(e.target.files?.[0]);e.target.value='';});
       const drop=$('#dropZone');
-      drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('is-dragover');});
+      drop.addEventListener('dragover',e=>{
+        e.preventDefault();
+        if (conversionController && e.dataTransfer) e.dataTransfer.dropEffect='none';
+        drop.classList.toggle('is-dragover', !conversionController);
+      });
       drop.addEventListener('dragleave',()=>drop.classList.remove('is-dragover'));
       drop.addEventListener('drop',e=>{
         e.preventDefault();
         drop.classList.remove('is-dragover');
+        if (conversionController) return;
         const files=e.dataTransfer?.files;
         if(!files?.length)return;
         if(files.length!==1){
@@ -3029,6 +3082,8 @@
       $('#cancelReverseButton').addEventListener('click',()=>{
         resetConversion();rangeInfo();
         conversionMessageKey='reverseCancelled';
+        // resetConversion invalidates the old job, so its finally cannot restart the probe.
+        resumeAudioInspection();
         $('#reverseStatus').textContent=translate(conversionMessageKey);
         // The Cancel button is now hidden; restore keyboard focus safely.
         const target=$('#reverseButton').disabled?$('#workspaceTitle'):$('#reverseButton');
@@ -3079,10 +3134,10 @@
       // bfcache restoration must not point to a revoked source URL.
       window.addEventListener('pagehide',()=>releaseSource());
       $('#reverseFilename').value='reverse-clip-reversed';
-      $('#versionBadge').textContent='v'+APP_CONFIG.version;
-      $('#buildVersion').textContent=APP_CONFIG.version;
-      $('#builtAt').textContent=BUILD_MANIFEST.generatedAtUtc||'—';
-      $('#dependencyCount').textContent=String(BUILD_MANIFEST.dependencies?.length||0);
+      $('#footerVersion').textContent = `v${APP_CONFIG.version}`;
+      $('#buildVersion').textContent = APP_CONFIG.version;
+      const buildDate = new Date(BUILD_MANIFEST.generatedAtUtc || '');
+      $('#builtAt').textContent = Number.isFinite(buildDate.getTime()) ? buildDate.toISOString().slice(0,16).replace('T',' ') + ' UTC' : '—';
       applyLanguage();
     })();
   </script>

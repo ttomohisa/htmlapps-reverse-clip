@@ -71,7 +71,7 @@ test('the editor accepts a half-second selection with fractional endpoints',()=>
    return settings.get(id);
   },
   state, video:{duration:8}, MAX_CLIP_SECONDS:10,
-  PINGPONG_ENABLED:true, AUDIO_MUX_ENABLED:true, conversionController:null,
+  PINGPONG_ENABLED:true, AUDIO_MUX_ENABLED:true, conversionController:null, conversionMessageKey:null,
   timelineZoom:false, selectedFps:()=>30, outputDimensions:()=>({width:640,height:360}),
   ...policy(),
   chunkFrameLimit:()=>60, planModeFrames:()=>({
@@ -84,6 +84,11 @@ test('the editor accepts a half-second selection with fractional endpoints',()=>
  runInNewContext(html.slice(start,end)+'\nrangeInfo();',context);
  assert.equal(settings.get('reverseButton').disabled,false);
  assert.equal(settings.get('draftButton').disabled,false);
+ // A late probe must not erase an explicit cancellation notice.
+ context.conversionMessageKey='reverseCancelled';
+ settings.get('reverseStatus').textContent='Cancelled';
+ runInNewContext(html.slice(start,end)+'\nrangeInfo();',context);
+ assert.equal(settings.get('reverseStatus').textContent,'Cancelled');
 });
 
 

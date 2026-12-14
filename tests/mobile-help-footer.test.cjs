@@ -1,5 +1,41 @@
-const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
-const html=fs.readFileSync('src/index.template.html','utf8');
-test('phone informational footer only',()=>assert.ok(html.includes('@media (max-width: 600px) { body > footer { display: none; } }')));
-test('build version belongs to final Help metadata',()=>{assert.match(html, /class="help-build"/);assert.equal((html.match(/id="buildVersion"/g)||[]).length,1);const start=html.lastIndexOf('<dialog',html.indexOf('id="helpDialog"'));const end=html.indexOf('</dialog>',start);assert.ok(html.indexOf('id="buildVersion"')>start&&html.indexOf('id="buildVersion"')<end);});
-test('all metadata IDs occur once in final Help child',()=>{const start=html.lastIndexOf('<dialog',html.indexOf('id="helpDialog"'));const end=html.indexOf('</dialog>',start);const help=html.slice(start,end);for(const id of ["buildVersion", "builtAt", "dependencyCount", "runtimeModeLabel"]){assert.equal(html.split('id="'+id+'"').length-1,1);assert.ok(help.includes('id="'+id+'"'));}assert.match(help,/<section class="help-build">[\s\S]*<\/section>\s*<\/div>\s*$/);});
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const html = fs.readFileSync('src/index.template.html', 'utf8');
+const header = html.slice(html.indexOf('<header'), html.indexOf('</header>'));
+const about = html.slice(html.indexOf('<details class="build-details">'), html.indexOf('<!-- APP:HELP:END -->'));
+
+test('header is app name, language and help, not a second description or version', () => {
+  for (const id of ['brandName', 'languageButton', 'helpButton']) assert.ok(header.includes('id="' + id + '"'));
+  assert.ok(!html.includes('versionBadge') && !html.includes('brandMeta'));
+  assert.ok(html.includes('id="footerVersion"') && html.includes('class="footer-link" href="https://github.com/ttomohisa/htmlapps-reverse-clip"'));
+  assert.ok(html.includes('@media (max-width: 600px) { body > footer { display: none; } }'));
+});
+
+test('last Help item includes the real app license, runtime variant, UTC build and third-party notice', () => {
+  assert.ok(about.includes('class="about-icon"') && about.includes('class="about-chevron"'));
+  assert.ok(about.includes(fs.readFileSync('LICENSE', 'utf8').trim()));
+  const lock = JSON.parse(fs.readFileSync('reverse-runtime.lock.json', 'utf8'));
+  assert.ok(about.includes(lock.wasmLicense) && about.includes(lock.builderTag));
+  assert.ok(about.includes('FFmpeg') && about.includes('x264'));
+  for (const id of ['buildVersion', 'builtAt', 'runtimeModeLabel', 'appLicenseText']) {
+    const attr = 'id="' + id + '"';
+    assert.equal(html.split(attr).length - 1, 1, id);
+    assert.ok(about.includes(attr), id);
+  }
+  assert.match(html, /<\/details>\s*<!-- APP:HELP:END -->\s*<\/div>\s*<\/dialog>/);
+});
+
+test('variant-specific offline advice cannot be overwritten by generic localization', () => {
+  const paragraph = html.match(/<p id="helpOffline"[^>]*>/)[0];
+  assert.ok(!paragraph.includes('data-i18n='));
+  assert.ok(html.includes("translate(RUNTIME_VARIANT === 'multi-thread' ? 'mtHelpOffline' : 'helpOffline')"));
+});
+
+test('native file controls do not create invisible tab stops, including the unfiltered fallback', () => {
+  for (const id of ['sourceInput', 'captureInput', 'fileFallbackInput']) {
+    const input = html.match(new RegExp('<input[^>]*id="' + id + '"[^>]*>'))[0];
+    assert.ok(input.includes(' hidden'), id);
+    if (id === 'fileFallbackInput') assert.ok(!input.includes('accept='));
+  }
+});

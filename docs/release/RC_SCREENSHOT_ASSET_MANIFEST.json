@@ -9,32 +9,32 @@
         "viewport": "desktop",
         "language": "ja",
         "file": "reverse-clip-desktop-ja.png",
-        "bytes": 154298,
-        "sha256": "82610cacf4fe9a88837cdf5b7f5434863dd95abc73517b37098473f2842feeb9"
+        "bytes": 150738,
+        "sha256": "9044a86595d69496e0cc5f3a745f6061b86af5a6432d1d3a03127ae47cf116aa"
       },
       {
         "viewport": "desktop",
         "language": "en",
         "file": "reverse-clip-desktop-en.png",
-        "bytes": 115395,
-        "sha256": "a0a432d62bd3ef82012929a9c3f78e44be07dbca93acfde24a0db0d33b416e45"
+        "bytes": 137121,
+        "sha256": "b395e6cce5bb7ea7cfd5b758a7b309ed52ee99b4cc55c083f559a5f09854b436"
       },
       {
         "viewport": "mobile",
         "language": "ja",
         "file": "reverse-clip-mobile-ja.png",
-        "bytes": 69176,
-        "sha256": "3a91b668a0a186da4988b7a7b6587238bbaf3fcfdd93241e296107a96fc85300"
+        "bytes": 70464,
+        "sha256": "d52d32cdb9d7c0655c82fd4f1f5f1e8fef3c3704f893714d54ff230c800b36de"
       },
       {
         "viewport": "mobile",
         "language": "en",
         "file": "reverse-clip-mobile-en.png",
-        "bytes": 51925,
-        "sha256": "33a17b557085d8fa2f08219d2434faa92b4d3fb3fc290d46ca4711df558e5cfc"
+        "bytes": 61010,
+        "sha256": "82b98ed68ac2a2a0d61fd1e0ba76e46bbe3333242d2607f9a18bc462a8fa8644"
       }
     ]
   },
-  "capture_date": "2026-11-27",
+  "capture_date": "2026-12-14",
   "capture_command": "CHROMIUM_EXE=/path/to/chromium python tests/feasibility/editor-screenshots.py"
 }

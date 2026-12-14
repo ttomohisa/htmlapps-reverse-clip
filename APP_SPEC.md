@@ -2,6 +2,9 @@
 
 ## Editor and draft saving (unreleased)
 
+- Lock visible input actions and ignore drops during a conversion. Use the explicit Cancel button to change a source. Late native file events must still invalidate the old job safely. Cancelling a silent job that interrupted an audio probe restarts the probe once, without selecting audio or clearing the cancellation message.
+- Label the optional audio action according to the playback mode and show checking, unavailable and missing audio next to the control. Starting the final render from a draft must reveal progress and focus Cancel.
+
 - Desktop widths of 880px and above place source and timeline beside output settings and conversion actions. Phones retain the Video, Edit and Result steps and provide a keyboard-accessible jump to output settings. Start/end handles overlay the source filmstrip. File facts and processing notes are available through disclosures, with errors and recovery actions visible in the editor.
 - Repeatedly selecting the current playback mode preserves the verified result and edited filename. Switching to another mode invalidates the previous result.
 - Select 5s from here selects up to five seconds on the editor’s 0.1s grid. At the end of the source, select the remaining interval or the final 0.5s if less remains.
@@ -36,8 +39,10 @@ Acceptance: synthetic ST/MT real MP4 tests for 30fps reverse/ping-pong/AAC and d
 
 ## Phone footer and final Help metadata
 
-- Hide only the informational footer at the existing 600px phone workflow boundary. Keep functional navigation and the canonical local-processing badge. Move the existing build disclosure, including its fixed ST/MT build variant label, intact to final Help content; preserve metadata access and modal scroll locking.
-- Versions, runtime binaries, security policy and fixed release assets are unchanged. This source change does not update the Browser Kitty v1.0.0 release pin.
+- Keep the untruncated app name, language switcher and Help in the header. Keep the footer (version, app MIT, repository) and local-processing badge off phones (up to 600px and short coarse-pointer landscape). Retain the three functional steps at 600px and below.
+- Use the downward drop icon only for the desktop picker. Keep Choose video / Record video and a separate unfiltered file picker on small and touch-landscape screens. Hidden native inputs must not add keyboard stops.
+- End Help with About this app: version, application MIT text, ST/MT mode, UTC build time and distinct third-party licenses. Keep the Pages-only isolation helper separate from the bundled GPL runtime. MT help must explain isolation even after switching language; only ST supports direct offline opening. Keep the dialog scrollable and lock background scrolling.
+- Versions, runtime binaries, security policy and fixed release assets are unchanged. This source change does not change Browser Kitty's importer configuration.
 
 > **Status:** v0.9.0 RC準備中（main統合済み、従来Gate G2/G3未合格、アプリのタグ・正式リリース未実施。Builder専用WASMは公開済み）  
 > **作成日:** 2026-10-11  

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Simplify the picker and header, keep the desktop footer and move version, UTC build and licensing details to the end of Help. Correct the MT isolation advice in both languages.
+- Remove invisible file-input tab stops, guard against accidental replacement while encoding, and show progress and Cancel when creating the final MP4 from a draft.
+- Restore audio detection after early cancellation of a silent export. Show unavailable audio beside the setting and name audio playback according to the mode.
+
 - Place the timeline directly on the thumbnails, keep desktop export controls beside the video, and add a shortcut to output settings on phones.
 - Preserve completed MP4s when the active mode is selected again.
 - Select up to five seconds from the playhead in one action, including near the end of a video.
