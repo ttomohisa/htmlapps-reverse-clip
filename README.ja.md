@@ -9,7 +9,7 @@
 
 動画の好きな区間を逆再生したり、通常再生から逆再生へ折り返す「往復再生」のMP4を作るアプリです。動画をサーバーへアップロードせず、ブラウザ内で処理します。登録・インストールは不要です。
 
-このREADMEは開発中の画面を含みます。[配布版](https://github.com/ttomohisa/htmlapps-reverse-clip/releases/latest)との差分は[変更履歴](CHANGELOG.md)で確認できます。
+このREADMEはリポジトリ内のソースに合わせています。[配布版](https://github.com/ttomohisa/htmlapps-reverse-clip/releases/latest)との差分は[変更履歴](CHANGELOG.md)で確認できます。
 
 ## デモ
 
@@ -38,14 +38,9 @@
 
 ### 単一HTMLをオフラインで使う
 
-生成済みの**ST版**は、ブラウザで `file://` から直接開けます。[最新の GitHub Release](https://github.com/ttomohisa/htmlapps-reverse-clip/releases/latest) から配布用HTMLを入手できます。
+[最新のGitHub Release](https://github.com/ttomohisa/htmlapps-reverse-clip/releases/latest)で、**ファイル名に `.mt` が付かないHTMLを1つ**ダウンロードしてください。Chromeで直接開くと、オフラインでも使えます。容量の小さい `.self-extract.html` は開くと自動で展開されます。ソースコードのZIPやサーバーは不要です。
 
-1. Windowsでこのリポジトリをダウンロード、またはクローンします。
-2. `build-standalone.bat` を実行して単一HTMLを生成します。
-3. `dist/index.html` または `dist/index.self-extract.html` を好きな場所へコピーします。
-4. Chromeで開けば、インターネット接続なしで使用できます。
-
-初回ビルドでは、バージョンを固定した依存ファイルを取得するためネット接続が必要です。FFmpeg WASMは[公開済みの専用Release](https://github.com/ttomohisa/htmlapps-ffmpeg-wasm-builder/releases/tag/video-reverse-v1.10.6)から取得します。生成したST版HTMLを使うときに再ダウンロードすることはありません。**MT版は専用のWeb配信設定が必要**で、`file://` での直接利用は対象外です。
+**MT版**の2ファイルは、クロスオリジン分離とSharedArrayBufferに対応したWeb配信環境が必要です。`file://` で直接開いても変換できません。
 
 ## 使い方
 
@@ -59,7 +54,7 @@
 
 **前の完成版に戻す**
 
-区間や設定を変えた後でも、「出力設定」の「前の完成版に戻す」を押すと、直前のMP4と設定、ファイル名が戻ります。次の変換を中止したときや、変換に失敗したときも使えます。残るのは、同じ元動画から作った最後の1本だけです。
+区間や設定を変えた後でも、「出力設定」の「前の完成版に戻す」を押すと、直前のMP4と設定、ファイル名が戻ります。次の変換を中止したときや、変換に失敗したときも使えます。残るのは最後に完成した1本だけです。元動画を選び直すか、ページを再読み込みすると復元できなくなります。
 
 **音声だけを変える**
 
@@ -99,10 +94,11 @@
 ├─ dist/index.html                     # 生成するST版HTML
 ├─ dist/index.self-extract.html        # 圧縮されたST版HTML
 ├─ dist/index.mt.html                  # 生成するMT版HTML
+├─ dist/index.mt.self-extract.html     # 圧縮されたMT版HTML
 └─ .github/workflows/                   # ビルド検証・デプロイ
 ```
 
-標準ビルドでは、MT版の自己展開HTMLと、読みやすいST版と同一内容の `reverse-clip.html` も生成します。生成物を直接編集せず、`src/index.template.html` などを変更してください。
+Windowsでソースからビルドするには、`build-standalone.bat` を実行します。初回は依存ファイルの取得にネット接続が必要です。ルートの `reverse-clip.html` と `reverse-clip.mt.html` は、それぞれST版・MT版の通常HTMLのコピーです。変更する場合は生成物ではなく、`src/index.template.html` などを編集してください。
 
 PowerShellからのビルド・検証は次のコマンドで実行できます。
 
@@ -112,7 +108,7 @@ PowerShellからのビルド・検証は次のコマンドで実行できます�
 ./scripts/prepare-pages.ps1
 ```
 
-FFmpeg WASMのバイナリ・対応ソース・ライセンス補足文書はSHA-256で固定しています。詳細は[製品仕様](APP_SPEC.md)、[開発計画](DEVELOPMENT_PLAN.md)、[開発への参加方法](CONTRIBUTING.md)、[v1.0.0公開準備](docs/release/V100_RELEASE_READINESS.md)を参照してください。
+FFmpeg WASMのバイナリ・対応ソース・ライセンス補足文書はSHA-256で固定しています。ST版・MT版の配布情報、ハッシュの照合方法、ブラウザでの試験は[オフライン検証手順](VERIFY_OFFLINE.md)にまとめています。詳しい仕様は[製品仕様](APP_SPEC.md)を参照してください。
 
 ## プライバシーと通信
 
@@ -123,17 +119,17 @@ FFmpeg WASMのバイナリ・対応ソース・ライセンス補足文書はSHA
 
 ## 制限事項
 
-- **H.264 MP4が主な検証済み入力形式**です。初期の主対象はWindows ChromeとAndroid Chromeです。H.264 MOVや一部のフレームレート・回転動画はPC版Chromeで検証していますが、あらゆる撮影動画の動作を保証するものではありません。
+- 一度に選べるのは**1 GiB以下の動画1本**です。主な対象はWindows・AndroidのChromeで扱う短い**H.264 MP4**です。H.264 MOVや一部のフレームレート・回転動画はPC版Chromeで検証していますが、あらゆる撮影動画の動作を保証するものではありません。
 - 出力は**H.264 MP4・既定15fps**です。30fpsは上記の条件で選べます。元動画のフレームレートは保持しません。フレーム境界へ合わせるため、指定時刻がわずかに調整されることがあります。
 - 通常利用では**0.5～5秒程度**の短い区間を想定しています。最大10秒の処理は試験的な対応で、1080p級は5秒までです。処理時間とメモリ使用量は端末によって異なります。
 - **既定は音声なし**です。音声の逆再生は対応トラックだけ利用でき、複数音声トラックの選択には対応していません。
 - HEVC/H.265、HDR・10-bitの色再現、iPhone Safariでの動作は**対応を保証していません**。
-- MT版にはSharedArrayBufferと適切なcross-origin isolationが必要です。ローカルで直接開く場合はST版を使ってください。
+- どの版も、動画の変換にはブラウザの展開機能（`DecompressionStream`）が必要です。ローカルで直接開く場合はST版を使ってください。
 - MP4の保存はブラウザへ依頼する方式です。見当たらない場合は端末のダウンロード先を確認してください。
 
 ## 使用ライブラリとライセンス
 
-右上の「？」を開き、末尾の「アプリ情報」でバージョン・ライセンス・処理方式（ST／MT）・生成日時（UTC）を確認できます。フッターがないスマホでも同じ場所にあります。
+右上の「？」を開き、末尾の「アプリ情報」でバージョン・ライセンス・処理方式（ST／MT）・ビルド日時（UTC）を確認できます。v1.2.0のダウンロード版には、ソースをコミットした時刻を使っています。フッターがないスマホでも同じ場所にあります。
 
 | 構成要素 | バージョン・参照先 | ライセンス | 用途 |
 | --- | --- | --- | --- |
@@ -143,8 +139,8 @@ FFmpeg WASMのバイナリ・対応ソース・ライセンス補足文書はSHA
 
 FFmpeg・x264・Emscripten等の[対応ソース](https://github.com/ttomohisa/htmlapps-ffmpeg-wasm-builder/releases/download/video-reverse-v1.10.6/ffmpeg-wasm-sources-v1.10.6.tar.gz)と[GPL補足文書](https://github.com/ttomohisa/htmlapps-ffmpeg-wasm-builder/releases/download/video-reverse-v1.10.6/VIDEO_REVERSE_LICENSE_ADDENDUM.md)は公開済みです。アプリ本体がMITでも、組み込まれたFFmpeg/x264 WASMのGPLライセンスは別に適用されます。詳細は[第三者ライセンス表記](THIRD_PARTY_NOTICES.md)を参照してください。
 
-## 開発状況・コントリビューション
+## v1.2.0
 
-**v1.1.0：** [過去の配布版](https://github.com/ttomohisa/htmlapps-reverse-clip/releases/tag/v1.1.0)。初期対象はWindows／Android Chromeでの短いH.264 MP4です。過去の広範なG2基準は未達成のまま記録します。[リリースノート](docs/release/V110_RELEASE_NOTES.md) · [検証記録](docs/release/V110_VERIFICATION.md)
+前の完成版に戻したり、映像を再利用して音声だけを変えたりできます。出力設定と一致する試作はそのまま保存できます。15fpsで逆再生MP4を作るとき、2.1秒など一部の長さで変換に失敗する不具合も修正しました。[リリースノート](docs/release/V120_RELEASE_NOTES.md) · [変更履歴](CHANGELOG.md)
 
 不具合や改善案はGitHub Issuesからお知らせください。[開発への参加方法](CONTRIBUTING.md)も参照できます。

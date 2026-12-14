@@ -1,55 +1,59 @@
-# Reverse Clip — Offline & Standalone Verification
+# Reverse Clip v1.2.0: offline and standalone verification
 
-**Current status (2026-10-16):** v0.9.0 RC PREPARATION, **Gate G2 / Gate G3 still NOT PASSED**. Prior real Chrome `file://` ST readable+self-extract MP4 smoke PASS ([CI #38864099711](https://github.com/ttomohisa/htmlapps-reverse-clip/actions/runs/38864099711)); this does not establish Windows Edge, Android physical acceptance or iPhone Safari. MT requires COOP/COEP from a web server and must not be advertised as direct file://. Refer to [current RC checklist](docs/release/RC_CHECKLIST.md) for release signoff. Older version references below are historical regression instructions, not current status.
+Use the **single-thread (ST)** build for direct `file://` access. The **multi-thread (MT)** build needs an isolated web host. Check **? → About this app** for the version, ST/MT mode and UTC build timestamp. The [published downloads](https://github.com/ttomohisa/htmlapps-reverse-clip/releases/latest) may differ from a source checkout.
 
-## Build & compare output
+## Build and check the files
 
-1. Run `build-standalone.bat` with a source checkout. The app downloads the fixed ST/MT assets and matching source from the [public Builder video-reverse Release](https://github.com/ttomohisa/htmlapps-ffmpeg-wasm-builder/releases/tag/video-reverse-v1.10.6) on the first build. A GitHub token is no longer needed for the FFmpeg WASM runtime; browser users never needed one.
-2. Confirm the template builds `dist/index.html`, `dist/index.self-extract.html` and `reverse-clip.html`. These are separate variants of the same local application, not external-runtime shells.
-3. Confirm `connect-src 'none'`, `worker-src ... blob:`, and `script-src ... 'wasm-unsafe-eval'` in the effective CSP of both standalone files. Verify no external JS/WASM URLs remain.
-4. On Windows Chrome/Edge, open **each** HTML directly through `file://`. Observe the self-extract loader complete without CSP errors, then turn off network and reload. This local URL check is required; tests that use `page.set_content` do **not** replace it.
-5. Use `tests/feasibility/browser-video-smoke.py` for an optional reproducible Chromium test. It creates an artificial 50-frame source and checks 75 reverse frames across all segment boundaries, both HTML variants, MP4 save and no external network requests. See `tests/feasibility/README.md`.
+On Windows, run `build-standalone.bat` to build the app, or use the repository checks below to build and validate it. The first build fetches the [Builder video-reverse-v1.10.6 Release](https://github.com/ttomohisa/htmlapps-ffmpeg-wasm-builder/releases/tag/video-reverse-v1.10.6). [reverse-runtime.lock.json](reverse-runtime.lock.json) pins the ST and MT archives, embedded files, corresponding source and GPL addendum by SHA-256. See [third-party notices](THIRD_PARTY_NOTICES.md). Opening a standalone file does not fetch these dependencies.
 
-## Restore and audio changes (current editor)
+```powershell
+./scripts/check-powershell-syntax.ps1
+./scripts/check-repository.ps1
+./scripts/prepare-pages.ps1
+node --test tests/feasibility/threading-distribution.test.mjs tests/feasibility/pages-dual-thread.test.mjs
+```
 
-Repeat on the readable and self-extracting ST files while offline and, separately, on an isolated MT server. Use a short H.264 MP4 with AAC. Keep the Network panel open.
+| Mode | Readable HTML in `dist/` | Self-extracting HTML in `dist/` | Checksums and metadata in `dist/` |
+| --- | --- | --- | --- |
+| ST | `index.html` | `index.self-extract.html` | `self-extract-manifest.json` |
+| MT | `index.mt.html` | `index.mt.self-extract.html` | `self-extract-manifest.mt.json` |
 
-1. Make a ping-pong clip with audio, edit the filename and save it. Change the end time by 0.1s. No old output should be available to save or share. Cancel the next conversion, then choose **Restore last MP4**. Check the original selection, settings, filename and preview. The restored download must be byte-identical.
-2. Turn audio off, create and save, then turn it on and repeat. Compare the H.264 stream hashes; they should match while the AAC track disappears and reappears. A failed attempt must not silently save a different audio choice.
-3. Change the interval or frame rate. A draft that does not match the requested settings cannot be saved or replace the last finished clip. Replace the source, then reload; neither action may leave an old output or restore button.
+- Verify that `reverse-clip.html` and `reverse-clip.mt.html` at the repository root match their readable builds byte for byte. Each gzip payload must restore the corresponding readable HTML exactly. The tests check the app version, threading mode, byte lengths and SHA-256 values for the readable file, gzip payload and wrapper.
+- In a release, the HTML filenames use `reverse-clip-v1.2.0` instead of `index`. The manifests keep the build filenames. Compare the SHA-256 hashes of the downloaded files with the matching entries in `SHA256SUMS.txt` from **the same release**, not a separate local build.
+- To repeat a build with the same source timestamp, set `$env:SOURCE_DATE_EPOCH = git show -s --format=%ct HEAD` before building from a clean Git checkout. Use the same toolchain and checkout settings for both runs. Without that variable, local builds use the current UTC time.
 
-Automated coverage: `tests/feasibility/editor-browser-smoke.py` and `tests/feasibility/audio-browser-smoke.py`.
+## Direct offline ST check
 
-## Device tests (record results in docs/feasibility/G1.md)
+1. Copy each ST HTML to an empty directory. Disconnect from the network and open each file directly in Chrome. Confirm `location.protocol === 'file:'`. Reload and check that the editor appears without console or CSP errors. Both files need `DecompressionStream` for the embedded runtime. The self-extracting file also uses it to open the editor.
+2. Select a short H.264 MP4. Choose 0–1s, a 360px long edge, 15fps and no audio. Create a reverse MP4, edit the filename, save and play the downloaded file. Check frame order and duration, not just the on-page preview. On a source longer than 2.2s, repeat at 15fps with 0–2.1s (32 frames) and 0.1–2.2s (31 frames) to exercise both sides of a chunk boundary.
+3. Confirm there are no HTTP(S) requests during loading, conversion or saving. Both builds must retain `connect-src 'none'` with local Blob workers and WASM enabled. Do not use native sharing during this network check.
 
-1. iPhone Safari and Android Chrome: select a real H.264 MP4; preview, adjust start/end to **0–1s**, output **long edge 360px**, create and save MP4. Confirm the downloaded file plays correctly.
-2. Repeat **0–5s** with long edge 360px; then separately try long edge 720px and record seconds, file size, successful playback, source codec and failure messages. Test 2 consecutive runs and cancellation/retry.
-3. Use a video from the device's photo gallery and one from Downloads. On Android, a picker source may allow browser preview but block Worker-side `FileReaderSync`. Confirm the pre-copy/MEMFS fallback for source files ≤64 MiB, and actionable error text for denied or larger files.
-4. Include an iPhone HEVC MOV with orientation metadata. If unsupported, record that explicitly rather than claiming MOV works.
-5. Check landscape and portrait outputs, start/end frame order, correct 15fps timing, UI at 320–390px, and long filenames in both Japanese and English.
-6. Replace the source while processing; confirm the previous worker stops and stale results never appear. Cancel during chunk reversal and during joining; ensure partial MP4 cannot be saved.
-7. Inspect Network for CDN, analytics, upload or other external dependencies; source video bytes should stay on-device.
+## Hosted MT and Pages
 
-## Release blockers
+- Serve each MT HTML over HTTPS or localhost with `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`. Confirm `crossOriginIsolated === true` and `typeof SharedArrayBuffer === 'function'`. Repeat the MP4 check. Without isolation, the app must explain why conversion is unavailable, not silently switch to ST.
+- The staged Pages root (`pages-dist/index.html`) and raw MT file (`pages-dist/index.mt.html`) must match the readable ST and MT builds. Only `pages-dist/mt/index.html` includes the same-origin isolation helper and may reload once to install it. The raw MT file is for hosts that provide isolation headers.
+- After the page and any isolation helper load, verify that no video data leaves the browser and no remote codec, analytics or CDN request occurs.
 
-The Builder WASM currently comes from an **expiring GitHub Actions artifact**, pinned in `reverse-runtime.lock.json`. Before a stable release, replace it with a permanent versioned artifact carrying the required FFmpeg/x264/Emscripten corresponding source and GPL notices. Full G1/G2 acceptance and actual mobile testing remain necessary.
+## Editing, cancellation and recovery
 
-## v0.1.4 ten-second checks (Android / Windows focus)
+Repeat with a short H.264 MP4 containing AAC, using both ST files offline and both MT files on an isolated host.
 
-1. Test 0–5s again to ensure the previously working Android path remains intact.
-2. Test 0–10s first with long edge360px, then optionally long edge720px. The app displays an experimental warning beyond five seconds; there is no automatic downgrade. Record conversion time and failures, but **do not infer mobile performance from desktop simulation**.
-3. Test start=0.1s, end=9.87s; the expected video is 146 frames at 15fps / ~9.733s after frame-grid snapping. Test 0–9.9s (149 frames) and 0–0.5s (8 frames). Unexpected frame counts must fail closed rather than leave a savable output.
-4. Repeat the same 10-second conversion twice, compare output hashes where possible, cancel during the second/third segment and during join, and ensure no previous/stale/partial result is downloadable.
-5. Test replacement of input during a slow 10-second conversion, Android photo-provider source and browser Downloads source, direct `file://` on Windows, long filenames, offline access and English/Japanese UI.
-6. **iPhone Safari / HEVC MOV testing is deferred by user instruction (2026-10-12)**; do not claim it passed or request it as part of the current Android-first milestone.
+1. Create a ping-pong clip with audio, change its filename and save it. Move the end time by 0.1s, keeping a valid selection. The old result must no longer be available for saving or sharing.
+2. Start a new conversion. Check that source controls and settings are locked and drops are ignored. Choose **Cancel conversion**. No partial file should be available. Use **Restore last MP4** and verify the selection, mode, quality, frame rate, audio, preview loop and filename. Download again and compare the bytes with the first MP4.
+3. Turn audio off, create and save, then turn it on and repeat. With the same encoded video still in memory, the H.264 stream hashes should match while the AAC track disappears and reappears. A failed audio render must not offer a silent substitute.
+4. Use **Try a draft**. A silent 15fps draft with matching output dimensions can be saved directly when the requested settings also specify 15fps and no audio. A nonmatching draft must require a final render and must not replace the last finished clip.
+5. After cancelling or finishing a conversion, select another source. If the last result has not been downloaded, cancel the discard prompt first and confirm it remains recoverable. Accept replacement, then reload. Neither action may leave a previous result or restore button.
 
-A separate `tests/feasibility/browser-video-smoke.py` optional suite runs real WASM on both generated HTML variants using desktop Chromium. It does not validate physical Android devices or direct file://.
+## Reproducible browser tests
 
-## ST / MT distribution acceptance (v0.1.5)
+Use the [browser test setup](tests/feasibility/README.md). These scripts use synthetic media.
 
-- The normal Windows standalone build must produce four HTML files: `dist/index.html`, `dist/index.mt.html`, and both respective self-extract outputs. Root ST and MT copies must match each output byte-for-byte.
-- ST standalone must operate directly from `file://` (when allowed by the local browser); MT may only run on a server that supplies COOP/COEP and exposes SharedArrayBuffer. Missing MT isolation must disable conversion with a clear message; **do not silently execute ST while labeling MT**.
-- `pages-dist/index.html` is ST; `pages-dist/mt/index.html` is MT with a **pinned, same-origin COI SW**. Neither standalone HTML variant embeds a Pages worker reference.
-- GitHub Pages ST and MT must both pass real MP4 conversion, cancellation, saved output, per-threading SHA-256 and no runtime external media/network requests. Pages MT may reload once to install its SW.
-- Browser Kitty must import the actual MT Pages HTML and apply COOP/COEP/CORP only on `/apps/reverse-clip.html`. The required headers must be observed on the live HTTP response; runtime must show `crossOriginIsolated` and `SharedArrayBuffer` available. The portal homepage and other apps must be unchanged.
-- A successful build does not prove MT is faster on Android, nor make iPhone supported. Stable release is blocked on corresponding GPL source and immutable Builder assets.
+- `file-standalone-browser-smoke.py`: direct `file://` navigation to both ST files, a 2s input at 10fps, a 1s reverse export and no HTTP(S) requests.
+- `browser-video-smoke.py`: readable ST and isolated MT over localhost. The source is **15s at 10fps (150 frames)**. At **15fps**, the 0–10s selection yields **150 output frames**, 0–5s yields **75**, and 0.1–9.87s yields **146** after frame-grid snapping. Verify frame order across chunks, repeated exports, cancellation and saved files.
+- `editor-browser-smoke.py` and `audio-browser-smoke.py`: timeline editing, draft export, restoration, audio direction and reuse. See also `pages-browser-smoke.py` for the Pages isolation path.
+
+## Physical-device checks
+
+On Android Chrome, try a video from Photos and one from Downloads. If a file provider blocks direct Worker access, inputs up to 64 MiB can use an in-memory copy; larger inputs must not use this fallback. Test cancellation and retry, portrait and landscape playback, Japanese and English text, long filenames and actual saved playback. Check native sharing separately on supported devices. Record the device, browser, input source, selected range and outcome.
+
+Desktop viewport and user-agent tests do not establish physical-device compatibility, audible quality or sustained memory use. iPhone Safari, HEVC and HDR fidelity are not claimed. The [original RC checklist](docs/release/RC_CHECKLIST.md) is historical evidence, not a sign-off for this build.

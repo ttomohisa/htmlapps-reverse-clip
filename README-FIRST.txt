@@ -1,23 +1,35 @@
-Reverse Clip v1.0.0 — ST/MT SINGLE-HTML RELEASE.
-App Release: https://github.com/ttomohisa/htmlapps-reverse-clip/releases/tag/v1.0.0
-Initial supported scope: short H.264 MP4 on Windows / Android Chrome.
-The historic broader G2 matrix remains NOT PASSED.
+Reverse Clip v1.2.0 | 動画逆再生
 
-What is available:
-- Short H.264 MP4 reverse and forward/back (ping-pong), default silent;
-  optional reversed AAC for compatible inputs.
-- SHA-256-locked public Builder ST/MT FFmpeg WASM v1.10.6, with matching
-  GPL corresponding source and x264 notices:
+オフラインで使うには、配布版の「.mt」が付かないHTMLを1つ選び、
+Chromeで開いてください。再読み込みすると編集内容と未保存のMP4は消えます。
+同じ元動画で作った最後の1本は、「前の完成版に戻す」で復元できます。
+
+For offline use, choose one HTML file without ".mt" and open it in Chrome.
+Start with a short H.264 MP4. Select a section, choose Reverse or Ping-pong,
+create the MP4, then preview and save it. Audio is off by default.
+Save before replacing the source or reloading. Restore last MP4 keeps only
+the most recent finished clip for the current source in this tab.
+
+Downloads / 配布版:
+https://github.com/ttomohisa/htmlapps-reverse-clip/releases/latest
+
+v1.2.0 file names / ファイル名:
+  reverse-clip-v1.2.0.html                  ST, offline / オフライン用
+  reverse-clip-v1.2.0.self-extract.html     ST, compressed / 自己展開版
+  reverse-clip-v1.2.0.mt.html               MT, hosted / Web配信用
+  reverse-clip-v1.2.0.mt.self-extract.html  MT, hosted / Web配信用・自己展開版
+
+MT needs a cross-origin-isolated web server and SharedArrayBuffer.
+MT版は隔離設定が必要です。HTMLを直接開く場合はST版を使ってください。
+Check the version under ? > About this app / 「？」→「アプリ情報」.
+For available versions and SHA-256 checksums, see the published releases.
+
+Source checkout / ソースからのビルド:
+  build-standalone.bat (Windows) → dist/index.html (ST)
+  README.ja.md / README.md / VERIFY_OFFLINE.md
+
+License / ライセンス:
+  Application: MIT (LICENSE)
+  FFmpeg + x264 WASM: GPL-2.0-or-later (THIRD_PARTY_NOTICES.md)
+  Matching source and notices / 対応ソース・補足文書:
   https://github.com/ttomohisa/htmlapps-ffmpeg-wasm-builder/releases/tag/video-reverse-v1.10.6
-- Windows/desktop Chrome ST/MT and isolated hosted MT automated smoke passed.
-- User-reported basic Android Chrome ST and MT tests passed 2026-10-17.
-
-What is not claimed:
-- iPhone/HEVC/HDR compatibility, comprehensive Android hardware performance
-  or exact device memory limits. Higher resolutions/long clips are experimental.
-- Passing the historical full-HD/iPhone repeated-stress G2 matrix.
-- Browser Kitty integration in this app Release (separate follow-up task).
-
-Next milestone: docs/release/V100_RELEASE_READINESS.md.
-Detailed historical test evidence: docs/release/RC_CHECKLIST.md.
-Standalone offline/build guidance: VERIFY_OFFLINE.md.

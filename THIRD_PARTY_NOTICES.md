@@ -1,8 +1,8 @@
-# Third-party notices — Reverse Clip v1.0.0
+# Third-party notices: Reverse Clip
 
-**Status: Reverse Clip v1.0.0 is distributed with the separately published FFmpeg WASM and its matching GPL corresponding source.**
+The [video-reverse-v1.10.6 release](https://github.com/ttomohisa/htmlapps-ffmpeg-wasm-builder/releases/tag/video-reverse-v1.10.6) provides both compiled runtimes, their corresponding source and the supplemental license notice.
 
-Reverse Clip's original application source is licensed under the repository's MIT license. Its bundled **video-reverse** WebAssembly runtime links **FFmpeg n9.0.1 and x264**, and is separately identified in its binary metadata as **GPL-2.0-or-later**, not MIT. Both the single-thread (ST) and multi-thread (MT/pthreads) variants use the same license classification. The application license does not replace FFmpeg/x264 license requirements. The owner authorized the dedicated Builder profile distribution; the app's separate G3 release acceptance remains pending.
+Reverse Clip's original application source is licensed under the repository's MIT license. Its bundled **video-reverse** WebAssembly runtime links **FFmpeg n9.0.1 and x264**, and is separately identified in its binary metadata as **GPL-2.0-or-later**, not MIT. Both the single-thread (ST) and multi-thread (MT/pthreads) variants use the same license classification. The application license does not replace FFmpeg/x264 license requirements.
 
 ## Current compiled runtime provenance
 
@@ -19,18 +19,12 @@ The published, SHA-256-pinned runtime is specified by `reverse-runtime.lock.json
 
 Exact variant-specific `ffmpeg.js` and `ffmpeg.wasm` SHA-256 values, and the shared `browser-ffmpeg.js` loader digest, are recorded in `reverse-runtime.lock.json`. Builds reject mismatches. The ST output supports standalone local use; the MT variant requires cross-origin isolation and SharedArrayBuffer.
 
-The old development-only Actions artifact and archived review fallback were used during implementation. The active runtime lock now downloads only SHA-256-pinned public Release assets and corresponding source; the fallback remains historical code, not the active path.
-
 ## Corresponding source and notices — public Builder profile distribution
 
-The published [matching source archive](https://github.com/ttomohisa/htmlapps-ffmpeg-wasm-builder/releases/tag/video-reverse-v1.10.6) includes FFmpeg, x264 and Emscripten source, Builder build scripts and profile-specific runtime code. Original source and binary archive hashes were independently checked before publication, and public download hashes were checked after publication.
+The source archive includes the FFmpeg, x264 and Emscripten source trees, Builder build scripts and the `video-reverse` runner. Both binary ZIPs include FFmpeg, x264 and Emscripten license texts and `BUILDINFO.txt`.
 
-The original 1.10.6 binary ZIP files contain FFmpeg/x264/Emscripten license texts and `BUILDINFO.txt` showing the GPL/x264 linkage. Their embedded general `THIRD_PARTY_NOTICES.md` omits the new `video-reverse` profile name; the separately SHA-256-pinned [video-reverse GPL/x264 license addendum](https://github.com/ttomohisa/htmlapps-ffmpeg-wasm-builder/blob/feat/video-reverse-poc/docs/VIDEO_REVERSE_LICENSE_ADDENDUM.md) explicitly discloses that limitation. It does not alter the already-audited binary bytes.
-
-The existing Builder-wide `v1.10.6` Release **does not** contain the `video-reverse` assets. The separate [video-reverse-v1.10.6](https://github.com/ttomohisa/htmlapps-ffmpeg-wasm-builder/releases/tag/video-reverse-v1.10.6) profile Release **was published on 2026-10-19**; its profile-specific tag differs from the original binary's embedded `Release tag: v1.10.6` label. The published Release notes explain that original build metadata and provide source and notices. See the Builder [publication handoff](https://github.com/ttomohisa/htmlapps-ffmpeg-wasm-builder/blob/feat/video-reverse-poc/docs/VIDEO_REVERSE_PUBLICATION_HANDOFF.md).
+The original ZIPs list the general Builder version `v1.10.6` and their generic third-party notices omit the `video-reverse` profile name. Use the dedicated profile release above, not the general Builder tag. The [GPL/x264 license addendum](https://github.com/ttomohisa/htmlapps-ffmpeg-wasm-builder/releases/download/video-reverse-v1.10.6/VIDEO_REVERSE_LICENSE_ADDENDUM.md) explains the difference and applies to both original binaries. SHA-256: `e011d66e3451dbf5ffa5f67f26636749664a69d285a3cfc665a71e36635e15f3`.
 
 ## GitHub Pages MT isolation helper
 
 The GitHub Pages `/mt/` deployment conditionally loads `coi-serviceworker` **v0.1.7**, by Guido Zuidhof and contributors (MIT). Its exact commit and SHA-256 are pinned in `coi-serviceworker.lock.json`, with its notice in `licenses/coi-serviceworker-MIT.txt`. This helper is **not embedded** in the ST or MT single-HTML artifacts; it is a hosted Pages isolation fallback and is not a media upload or telemetry component.
-
-This document records v1.0.0 app/runtime provenance. Browser Kitty integration follows only after the app release and is a separate task.

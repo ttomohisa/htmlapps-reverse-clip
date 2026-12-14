@@ -28,6 +28,35 @@ function extractJson(html,name) {
 }
 function hash(buf){return crypto.createHash('sha256').update(buf).digest('hex');}
 for(const [threading,path] of [['single-thread','dist/index.html'],['multi-thread','dist/index.mt.html']]){
+  test(threading+' self-extract manifest identifies the matching build, gzip and restored HTML',()=>{
+    const suffix=threading==='multi-thread'?'.mt':'';
+    const source=fs.readFileSync(path);
+    const build=extractJson(source.toString('utf8'),'BUILD_MANIFEST');
+    const packedName='index'+suffix+'.self-extract.html';
+    const packed=fs.readFileSync('dist/'+packedName);
+    const metadata=JSON.parse(read('dist/self-extract-manifest'+suffix+'.json'));
+    assert.equal(metadata.source.path,'index'+suffix+'.html');
+    assert.equal(metadata.output.path,packedName);
+    assert.equal(metadata.app.version,JSON.parse(read('app.config.json')).version);
+    assert.equal(metadata.app.version,build.app.version);
+    assert.equal(metadata.runtime.threading,threading);
+    assert.equal(metadata.runtime.requiresCrossOriginIsolation,threading==='multi-thread');
+    assert.equal(metadata.generatedAtUtc,build.generatedAtUtc);
+    const sizes=JSON.parse(read('dist/build-size-report'+suffix+'.json'));
+    assert.equal(sizes.generatedAtUtc,build.generatedAtUtc);
+    if(process.env.SOURCE_DATE_EPOCH){
+      assert.equal(Date.parse(build.generatedAtUtc),Number(process.env.SOURCE_DATE_EPOCH)*1000);
+    }
+
+    const payload=packed.toString('utf8').match(/<script id="self-extract-payload"[^>]*>([^<]+)<\/script>/);
+    assert.ok(payload,'Missing self-extract payload in '+packedName);
+    const gzip=Buffer.from(payload[1],'base64');
+    assert.ok(zlib.gunzipSync(gzip).equals(source),'Restored bytes differ from '+path);
+    for(const [key,bytes] of [['source',source],['compressedPayload',gzip],['output',packed]]){
+      assert.equal(metadata[key].bytes,bytes.length,key+' size');
+      assert.equal(metadata[key].sha256,hash(bytes),key+' SHA-256');
+    }
+  });
   test('actual '+threading+' HTML contains only a verified dedicated WASM',()=>{
     const html=read(path);
     assert.ok(html.includes('const RUNTIME_VARIANT = "'+threading+'";'));

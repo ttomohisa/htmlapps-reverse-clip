@@ -10,11 +10,12 @@ const hi=html.indexOf('function outputDimensions(',lo);
 assert.ok(lo>0 && hi>lo,'Missing app timeline planner');
 const plan=runInNewContext(html.slice(lo,hi)+'\nplanReverseFrames',{},{timeout:1000});
 
-function validate(start,end,fps=15){
-  const p=plan(start,end,fps);
+function validate(start,end,fps=15,cap=2*fps){
+  const p=plan(start,end,fps,cap);
   let count=0,cursor=p.selectedEnd;
   for(const segment of p.segments){
-    assert.ok(segment.frames>=2 && segment.frames<=2*fps);
+    assert.ok(segment.frames>=3 && segment.frames<=cap,
+      'unsafe join: '+p.segments.map(s=>s.frames).join(', '));
     assert.ok(Math.abs(segment.start+segment.duration-cursor)<0.00001);
     cursor=segment.start;
     count+=segment.frames;
@@ -44,10 +45,26 @@ test('5s splits at 2s boundaries, in reverse chronology',()=>{
   assert.deepEqual(Array.from(p.segments,s=>s.frames),[15,30,30]);
   assert.ok(p.segments[0].start>p.segments[1].start);
 });
-test('31 frames never produce an unsupported 1-frame tail',()=>{
-  const p=validate(0,31/15);
-  assert.equal(p.segments.length,2);
-  assert.deepEqual(Array.from(p.segments,s=>s.frames),[2,29]);
+test('reverse keeps both rounded 2.1s windows and longer tails safe for H.264 joins',()=>{
+  for(const [start,end,count] of [[0,2.1,32],[.1,2.2,31],[.1,4.2,61],[0,6.1,92],[0,8.1,122]]){
+    const p=validate(start,end);
+    assert.equal(p.frameCount,count);
+    assert.equal(p.segments.length,Math.ceil(count/30));
+  }
+});
+test('all reverse frame counts fit the same number of memory-bounded chunks',()=>{
+  // 15fps: 16..29 frames for large 1080p-class outputs, otherwise 30.
+  // 30fps: the allowed <=720px preset fits the full 60-frame cap.
+  for(const fps of [15,30]){
+    for(let cap=fps===15?16:60;cap<=2*fps;cap++){
+      const maxSeconds=cap<30 || fps===30 ? 5 : 10;
+      for(let n=Math.ceil(fps/2);n<=maxSeconds*fps;n++){
+        const p=validate(0,n/fps,fps,cap);
+        assert.equal(p.frameCount,n);
+        assert.equal(p.segments.length,Math.ceil(n/cap));
+      }
+    }
+  }
 });
 test('10s uses exactly five 2-second reverse-chronological segments',()=>{
   const p=validate(0,10);

@@ -257,6 +257,54 @@ def export(page,directory:Path,mode:str,with_audio:bool,
     return target
 
 
+def check_reverse_joins(page, directory:Path):
+    """The source frame number is encoded in eight wide black/white bars."""
+    source=directory/"reverse-joins.mp4"
+    bars=bytes(220 if n & (1<<bit) else 30
+               for n in range(135) for row in range(2) for bit in range(8))
+    subprocess.run(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","gray",
+        "-s","8x2","-r","30","-i","pipe:0",
+        "-f","lavfi","-i","sine=frequency=300:sample_rate=48000:duration=1",
+        "-f","lavfi","-i","sine=frequency=990:sample_rate=48000:duration=3.5",
+        "-filter_complex","[0:v]scale=720:400:flags=neighbor,format=yuv420p[v];"
+                          "[1:a][2:a]concat=n=2:v=0:a=1[a]",
+        "-map","[v]","-map","[a]","-c:v","libx264","-preset","ultrafast",
+        "-c:a","aac",str(source)],input=bars,check=True)
+    page.locator("#sourceInput").set_input_files(str(source))
+    page.wait_for_function("() => !document.querySelector('#audioReverseOption').disabled",
+                           timeout=40000)
+    page.locator("#flowEditButton").click()
+    page.locator("#qualityInput").select_option("720")
+    # 30 -> 15fps samples even source frames. The old timeline began with a
+    # two-frame chunk for both rounded 2.1s windows and for the 4.1s window.
+    for start,end,audio,expected in [
+        (0,2.1,False,range(62,-1,-2)),
+        (.1,4.2,False,range(124,3,-2)),
+        (.1,2.2,True,range(64,3,-2)),
+    ]:
+        path=export(page,directory,"reverse",audio,start=start,end=end,
+                    frames=len(expected),check_tones=False,filename_suffix=f"-join-{end}")
+        report=json.loads(subprocess.check_output(["ffprobe","-v","error","-select_streams","v:0",
+            "-show_entries","stream=width,height,duration:packet=pts_time,dts_time",
+            "-of","json",str(path)]))
+        video=report["streams"][0]
+        assert (video["width"],video["height"])==(720,400),video
+        assert abs(float(video["duration"])-len(expected)/15)<1e-5,video
+        pts=sorted(float(p["pts_time"]) for p in report["packets"])
+        dts=[float(p["dts_time"]) for p in report["packets"]]
+        assert len(pts)==len(expected) and all(abs(t-i/15)<1e-5 for i,t in enumerate(pts)),pts
+        assert all(abs(b-a-1/15)<1e-5 for a,b in zip(dts,dts[1:])),dts
+        raw=subprocess.check_output(["ffmpeg","-v","error","-i",str(path),
+            "-vf","scale=8:1:flags=neighbor","-fps_mode","passthrough",
+            "-f","rawvideo","-pix_fmt","gray","pipe:1"])
+        decoded=[sum((v>128)<<bit for bit,v in enumerate(raw[i:i+8]))
+                 for i in range(0,len(raw),8)]
+        assert decoded==list(expected),(decoded,list(expected))
+        if audio:
+            samples=decoded_pcm(path)
+            assert crossings(samples,.15,.35)>2*crossings(samples,1.6,1.8),"AAC not reversed"
+
+
 def check_audio_reuse(browser, mode, url, directory, source):
     """Count the actual WASM jobs; elapsed time is not evidence of reuse."""
     page=browser.new_page(accept_downloads=True, viewport={"width":390,"height":844})
@@ -489,6 +537,7 @@ def main():
                         export(page,directory,"pingpong",True,
                                end=10,frames=298,check_tones=False,
                                channels=2,filename_suffix="-10s")
+                        check_reverse_joins(page,directory)
                         page.locator("#sourceInput").set_input_files(str(silent))
                         page.locator("#reversePanel").wait_for(state="visible",timeout=10000)
                         page.wait_for_function("""() =>

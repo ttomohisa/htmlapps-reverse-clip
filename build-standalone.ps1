@@ -11,6 +11,16 @@ $ProgressPreference = "SilentlyContinue"
 Set-StrictMode -Version Latest
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
+# A release retry must reproduce the same embedded timestamp and checksums.
+# Local builds keep the wall clock unless an epoch is supplied explicitly.
+$generatedAtUtc = [DateTime]::UtcNow.ToString("o")
+if (-not [string]::IsNullOrEmpty($env:SOURCE_DATE_EPOCH)) {
+  if ($env:SOURCE_DATE_EPOCH -notmatch '\A[0-9]+\z') {
+    throw "SOURCE_DATE_EPOCH must be a non-negative integer in Unix seconds."
+  }
+  $generatedAtUtc = [DateTimeOffset]::FromUnixTimeSeconds([long]$env:SOURCE_DATE_EPOCH).UtcDateTime.ToString("o")
+}
+
 $Root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $TemplatePath = Join-Path $Root "src\index.template.html"
 $AppConfigPath = Join-Path $Root "app.config.json"
@@ -418,7 +428,7 @@ $manifestDependencies += [ordered]@{
 $manifest = [ordered]@{
   schemaVersion = 2
   builder = "single-html-app-template/1.3"
-  generatedAtUtc = [DateTime]::UtcNow.ToString("o")
+  generatedAtUtc = $generatedAtUtc
   app = [ordered]@{
     name = [string]$appConfig.name
     slug = [string]$appConfig.slug
@@ -516,7 +526,10 @@ if (-not $SkipSelfExtract -and ($appConfig.build.PSObject.Properties.Name -conta
       -InputPath $OutputPath `
       -OutputPath $selfExtractOutputPath `
       -AppName ([string]$appConfig.name) `
-      -AppNameJa ([string]$appConfig.nameJa)
+      -AppNameJa ([string]$appConfig.nameJa) `
+      -Variant $Variant `
+      -AppVersion ([string]$appConfig.version) `
+      -GeneratedAtUtc $generatedAtUtc
   }
 }
 
@@ -541,7 +554,7 @@ foreach ($dependencyEntry in $manifestDependencies) {
 }
 $sizeReport = [ordered]@{
   schemaVersion = 1
-  generatedAtUtc = [DateTime]::UtcNow.ToString("o")
+  generatedAtUtc = $generatedAtUtc
   readableHtmlBytes = [long]$readableBytes
   selfExtractHtmlBytes = [long]$selfExtractBytes
   embeddedAssetOriginalBytes = [long]$assetRawBytes

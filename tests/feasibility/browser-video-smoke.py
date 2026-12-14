@@ -289,7 +289,7 @@ def capture_rc_result_screenshots(page, output_path):
             page.locator("#languageButton").click()
     (evidence/"manifest.json").write_text(json.dumps({
        "source":"local deterministic 384x216 30fps 2s motion sample; genuine Chrome H.264 reverse",
-       "app":"Reverse Clip v1.0.0 candidate, not yet released",
+       "app":"Reverse Clip v" + json.loads((ROOT/"app.config.json").read_text(encoding="utf-8"))["version"],
        "runtime":"single-thread Chrome (not Android/iPhone QA)",
        "source_sha256":hashlib.sha256(demo.read_bytes()).hexdigest(),
        "output_sha256":hashlib.sha256(presentation_output.read_bytes()).hexdigest(),

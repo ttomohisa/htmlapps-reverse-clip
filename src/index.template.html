@@ -1958,8 +1958,10 @@ SOFTWARE.</pre>
         return Math.min(2*fps,Math.max(3,Math.floor(48*1048576/bytesPerFrame)));
       }
       const MAX_CLIP_SECONDS = 10; // Experimental: 10s needs Android/PC real-device verification.
-      // Pure and testable: split at the output's 15fps cadence. Evenly sized
-      // chunks prevent a trailing <0.1s segment that the WASM refuses.
+      // A two-frame H.264 part has no decode lead. Joining it before
+      // a part with two frames of lead makes the next DTS go backwards.
+      // Reserve at least three frames per part, including the source tail
+      // that will be played first. Keep all other boundaries at the cap.
       function planReverseFrames(start, end, fps = 15, maxChunkFrames = fps*2) {
         if (!Number.isFinite(start) || !Number.isFinite(end) ||
             !Number.isInteger(fps) || fps < 1 || fps > 60 ||
@@ -1969,15 +1971,15 @@ SOFTWARE.</pre>
         const first = Math.round(start * fps), last = Math.round(end * fps);
         const frameCount = last - first;
         const chunkCount = Math.ceil(frameCount / maxChunkFrames);
-        if (frameCount < 2 || chunkCount < 1 || chunkCount > 8)
+        const minChunkFrames = 3;
+        if (chunkCount < 1 || chunkCount > 8 || frameCount < chunkCount * minChunkFrames)
           throw new RangeError('Invalid number of output frames.');
         let cursor = first, remaining = frameCount;
         const chronological = [];
         for (let i = 0; i < chunkCount; i++) {
-          let frames = Math.min(maxChunkFrames, remaining);
-          // Use near-integer-second boundaries; avoid a 1-frame final fragment.
-          if (remaining - frames === 1) frames -= 1;
-          if (frames < 2 || frames > maxChunkFrames)
+          const reserved = (chunkCount - i - 1) * minChunkFrames;
+          const frames = Math.min(maxChunkFrames, remaining - reserved);
+          if (frames < minChunkFrames || frames > maxChunkFrames)
             throw new RangeError('Unsafe reverse chunk duration.');
           remaining -= frames;
           chronological.push({

@@ -38,14 +38,9 @@ Open the [GitHub Pages demo](https://ttomohisa.github.io/htmlapps-reverse-clip/)
 
 ### Use a standalone HTML file offline
 
-The readable **ST** build works directly via `file://` after it has been generated. Standalone downloads are provided by the [latest GitHub Release](https://github.com/ttomohisa/htmlapps-reverse-clip/releases/latest).
+Open the [latest GitHub Release](https://github.com/ttomohisa/htmlapps-reverse-clip/releases/latest) and download **one HTML file without `.mt` in its name**. Open it directly in Chrome, even when offline. The smaller `.self-extract.html` file unpacks itself when you open it. You do not need the source ZIP, a server or any other files.
 
-1. Download or clone this repository on Windows.
-2. Run `build-standalone.bat` to generate the self-contained HTML files.
-3. Copy `dist/index.html` or `dist/index.self-extract.html` to the desired location.
-4. Open the file in Chrome without an internet connection.
-
-The initial build needs an internet connection to fetch the fixed-version dependencies, including the [public video-reverse FFmpeg WASM Release](https://github.com/ttomohisa/htmlapps-ffmpeg-wasm-builder/releases/tag/video-reverse-v1.10.6). The generated ST HTML runs without downloading these dependencies again. The **MT** build needs cross-origin isolation and is not intended for direct `file://` use.
+Both **MT** files require cross-origin isolation and SharedArrayBuffer. They cannot convert a video when opened directly via `file://`.
 
 ## How to use
 
@@ -59,7 +54,7 @@ The initial build needs an internet connection to fetch the fixed-version depend
 
 **Restore last MP4**
 
-After changing a setting or the selected section, choose **Restore last MP4** in the output settings. It brings back the clip, its settings and its filename without rendering again, even after a cancelled or failed attempt. Only the most recent clip ready to save is kept for the current source.
+After changing a setting or the selected section, choose **Restore last MP4** in the output settings. It brings back the clip, its settings and its filename without rendering again, even after a cancelled or failed attempt. Only the most recent clip ready to save is kept. Replacing the source or reloading the page clears it.
 
 **Change just the audio**
 
@@ -99,10 +94,11 @@ On other hosting services, MT requires equivalent isolation support. Do not serv
 ├─ dist/index.html                     # Generated readable ST HTML
 ├─ dist/index.self-extract.html        # Generated compressed ST HTML
 ├─ dist/index.mt.html                  # Generated MT HTML
+├─ dist/index.mt.self-extract.html     # Compressed MT HTML
 └─ .github/workflows/                   # Validation and deployment
 ```
 
-The default build also generates the standalone MT self-extract version and `reverse-clip.html` as a copy of the readable ST output. Generated HTML files are build products; edit the source template instead.
+To build from source on Windows, run `build-standalone.bat`. The first build downloads the pinned dependencies. The root files `reverse-clip.html` and `reverse-clip.mt.html` are exact copies of the readable ST and MT builds. Edit the source template, not the generated files.
 
 To build and validate from PowerShell:
 
@@ -112,7 +108,7 @@ To build and validate from PowerShell:
 ./scripts/prepare-pages.ps1
 ```
 
-The build pins its FFmpeg WebAssembly files by SHA-256 and embeds them in the output HTML. See [APP_SPEC.md](APP_SPEC.md), [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md), [CONTRIBUTING.md](CONTRIBUTING.md) and [v1.0.0 readiness](docs/release/V100_RELEASE_READINESS.md) for architecture, tests and release work.
+The build verifies FFmpeg WebAssembly files by SHA-256 before embedding them. See [offline and distribution checks](VERIFY_OFFLINE.md) for the ST/MT manifests, checksum verification and browser tests. See [APP_SPEC.md](APP_SPEC.md) for the full specification.
 
 ## Privacy and offline behavior
 
@@ -123,17 +119,17 @@ The build pins its FFmpeg WebAssembly files by SHA-256 and embeds them in the ou
 
 ## Limitations and compatibility
 
-- **H.264 MP4** is the main verified input. Windows Chrome and Android Chrome are the intended initial platforms. Desktop Chrome tests also cover selected H.264 MOV, frame-rate and rotation cases, but that does not guarantee every camera file works.
+- Choose one file at a time, up to **1 GiB**. Short **H.264 MP4** videos in Windows or Android Chrome are the main target. Desktop Chrome tests also cover selected H.264 MOV, frame-rate and rotation cases, but that does not guarantee every camera file works.
 - Output is **H.264 MP4 at 15fps by default**, with experimental 30fps under the limits above. Source frame rate is not preserved, and selection boundaries can be adjusted slightly to frame boundaries.
 - The ordinary recommended range is about **0.5–5 seconds**. Up to 10 seconds is experimental; the 1080p-class option is limited to 5 seconds. Processing time and memory use vary by device.
 - **Silent output is the default.** Optional reversed audio is available only when the source audio can be read and processed; multiple audio-track selection is not supported.
 - HEVC/H.265, HDR/10-bit color fidelity and iPhone Safari are **not guaranteed or claimed supported**.
-- MT requires a browser with SharedArrayBuffer and proper cross-origin isolation; the offline `file://` version uses ST.
+- All variants require `DecompressionStream` to unpack the embedded video runtime. Use ST for direct `file://` access.
 - Saving is initiated through the browser. Check your Downloads location if the output does not appear.
 
 ## Dependencies and licenses
 
-Open **? → About this app** for the version, license, ST/MT variant and UTC build time. On a phone this information stays available even though the footer is hidden.
+Open **? → About this app** for the version, license, ST/MT variant and UTC build timestamp. The v1.2.0 downloads use the source commit time. On a phone this information stays available even though the footer is hidden.
 
 | Component | Version / source | License | Purpose |
 | --- | --- | --- | --- |
@@ -143,8 +139,8 @@ Open **? → About this app** for the version, license, ST/MT variant and UTC bu
 
 The matching [FFmpeg/x264/Emscripten corresponding source](https://github.com/ttomohisa/htmlapps-ffmpeg-wasm-builder/releases/download/video-reverse-v1.10.6/ffmpeg-wasm-sources-v1.10.6.tar.gz) and [GPL notice addendum](https://github.com/ttomohisa/htmlapps-ffmpeg-wasm-builder/releases/download/video-reverse-v1.10.6/VIDEO_REVERSE_LICENSE_ADDENDUM.md) are publicly available. The MIT license for the application does **not** relicense the bundled GPL runtime. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-## Project status and contributing
+## v1.2.0
 
-**v1.1.0:** [Archived release](https://github.com/ttomohisa/htmlapps-reverse-clip/releases/tag/v1.1.0). The initial scope is short H.264 MP4 workflows in Windows and Android Chrome. The historical broader G2 matrix was not passed; iPhone/HEVC/HDR are not claimed supported. [Release notes](docs/release/V110_RELEASE_NOTES.md) · [Test evidence](docs/release/V110_VERIFICATION.md).
+Restore the last finished MP4, change audio without re-encoding matching video, or save a draft that already matches your output settings. This version also fixes reverse exports that failed for some selections, such as 2.1 seconds at 15fps. [Release notes](docs/release/V120_RELEASE_NOTES.md) · [Changelog](CHANGELOG.md)
 
 Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for development guidance.
