@@ -16,7 +16,7 @@ async function bounds(locator, width, height, label, vertical = true) {
 async function checkPicker(page, {width, height, touch = false, language}) {
   const landscape = touch && height <= 600;
   const hasFallback = width <= 767 || landscape;
-  const footerVisible = w => w > 600 && !landscape;
+  const footerVisible = w => w > 820 && !landscape;
   const brand = page.locator('#brandName');
   await bounds(brand, width, height, 'wordmark');
   assert.equal(await brand.innerText(), language === 'ja' ? '動画逆再生' : 'Reverse Clip');
@@ -69,7 +69,7 @@ async function checkPicker(page, {width, height, touch = false, language}) {
   }
   for (const w of [width, 601, 600, width]) {
     await page.setViewportSize({width:w, height});
-    assert.equal(await page.locator('body > footer').isVisible(), footerVisible(w), 'footer at ' + w);
+    assert.equal(await page.locator('body > footer').isVisible(), page.viewportSize().width > 820, 'footer at ' + w);
   }
   await page.evaluate(() => scrollTo({left:0, top:0, behavior:'instant'}));
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
@@ -111,6 +111,7 @@ async function checkHelp(page, {file, width, height, language}) {
   }
   assert.ok((await about.innerText()).includes('GPL-2.0-or-later'));
   await body.evaluate(e => { e.scrollTop = e.scrollHeight; });
+  await about.locator('[data-i18n="pagesOnly"]').scrollIntoViewIfNeeded();
   const last = await about.locator('[data-i18n="pagesOnly"]').evaluate(el => {
     const range = document.createRange();
     const last = el.lastChild;

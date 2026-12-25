@@ -144,3 +144,7 @@ The matching [FFmpeg/x264/Emscripten corresponding source](https://github.com/tt
 Restore the last finished MP4, change audio without re-encoding matching video, or save a draft that already matches your output settings. This version also fixes reverse exports that failed for some selections, such as 2.1 seconds at 15fps. [Release notes](docs/release/V120_RELEASE_NOTES.md) · [Changelog](CHANGELOG.md)
 
 Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for development guidance.
+
+## Version and licensing
+
+In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. **Copy version info** copies only public build details. Input and filenames stay out of the clipboard. Review the separate credits and licenses for bundled software or assets.

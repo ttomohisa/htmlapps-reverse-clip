@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
+- Add a version-only copy action with a manual fallback when clipboard access is denied.
+- Embed the license texts and notices from the pinned FFmpeg distribution alongside the existing source information.
+
 ## [1.2.0]
 
 - Fix 15fps reverse exports failing at the MP4 join for some fractional selections, including 2.1 seconds. Rebalance short chunks without changing the selected frames.

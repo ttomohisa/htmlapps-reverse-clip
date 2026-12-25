@@ -1,0 +1,74 @@
+{
+  "license": "MIT License",
+  "licenseHeading": "MIT License",
+  "copyright": "Copyright (c) 2026 ttomohisa",
+  "repository": "",
+  "includeNotices": true,
+  "bundled": [
+    {
+      "name": "coi-serviceworker-MIT.txt",
+      "file": "licenses/coi-serviceworker-MIT.txt",
+      "sha256": "45ff1acf2395e4529e695ab985b9178a4ee54ad783c04f106d6762016cd18f2e"
+    },
+    {
+      "name": "Builder-MIT.txt",
+      "file": "licenses/bundled/ffmpeg-single-thread-Builder-MIT.txt",
+      "sha256": "6aae9298146211ae3215c6b240b1b07b093dd28e31b5f5e4a6cbb1ee81e60e68"
+    },
+    {
+      "name": "Emscripten-LICENSE",
+      "file": "licenses/bundled/ffmpeg-single-thread-Emscripten-LICENSE",
+      "sha256": "ade0cde45d85897f0264b37e651256428b77b45ef0363d5b97be8fecb4b6805a"
+    },
+    {
+      "name": "Emscripten-compiler-rt-LICENSE.txt",
+      "file": "licenses/bundled/ffmpeg-single-thread-Emscripten-compiler-rt-LICENSE.txt",
+      "sha256": "84da0b2632d45749f68ac28bdb29a1ee1af85d9d0e9d94a0ffbc867f6bc0f0c4"
+    },
+    {
+      "name": "Emscripten-musl-COPYRIGHT",
+      "file": "licenses/bundled/ffmpeg-single-thread-Emscripten-musl-COPYRIGHT",
+      "sha256": "0bde53fa8463607dabc042781006df1f3dc8e0f738ccef65e66619559aec6c97"
+    },
+    {
+      "name": "FFmpeg-COPYING.GPLv2",
+      "file": "licenses/bundled/ffmpeg-single-thread-FFmpeg-COPYING.GPLv2",
+      "sha256": "1be990a929b50ca91d815cea1cd3cebb5c49e86076ade82b1103f2b9cd71a3af"
+    },
+    {
+      "name": "FFmpeg-LICENSE.md",
+      "file": "licenses/bundled/ffmpeg-single-thread-FFmpeg-LICENSE.md",
+      "sha256": "e708b271eead3b09dc67076baf05ce30a8856f48ba5065cc8cdeafe97b41b21e"
+    },
+    {
+      "name": "x264-COPYING",
+      "file": "licenses/bundled/ffmpeg-single-thread-x264-COPYING",
+      "sha256": "9c613d3aedc4f0c47693d2b0a679cb421fd65cfc7f36ff14c452523954c4e123"
+    },
+    {
+      "name": "FFmpeg single-thread · THIRD_PARTY_NOTICES.md",
+      "file": "licenses/bundled/ffmpeg-single-thread-THIRD_PARTY_NOTICES.md",
+      "sha256": "552110eeba91445b1e2c3b95124fd3b49d8932a7386a1835ebe956ce21bf7155"
+    },
+    {
+      "name": "video-reverse v1.10.6 · supplemental GPL and corresponding-source notice",
+      "file": "licenses/bundled/VIDEO_REVERSE_LICENSE_ADDENDUM.md",
+      "sha256": "703fba581672b5ed4c6bb05ae7cafb363ff9ebefbc9fad06fb47cab7ec3baa85"
+    }
+  ],
+  "sources": [
+    {
+      "component": "FFmpeg single-thread",
+      "sha256": "9087bf4d03b29d141e78c93e9de62a237f2d408f24b43caeef26072e6d3b21b0"
+    },
+    {
+      "component": "FFmpeg multi-thread",
+      "sha256": "b577be491754ecfa96d0b86021184b82b2fc280f8881bd73cb5d52d83914d3bd"
+    },
+    {
+      "component": "VIDEO_REVERSE_LICENSE_ADDENDUM.md",
+      "sha256": "e011d66e3451dbf5ffa5f67f26636749664a69d285a3cfc665a71e36635e15f3",
+      "url": "https://github.com/ttomohisa/htmlapps-ffmpeg-wasm-builder/releases/download/video-reverse-v1.10.6/VIDEO_REVERSE_LICENSE_ADDENDUM.md"
+    }
+  ]
+}

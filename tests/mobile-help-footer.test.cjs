@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const html = fs.readFileSync('src/index.template.html', 'utf8');
 const header = html.slice(html.indexOf('<header'), html.indexOf('</header>'));
-const about = html.slice(html.indexOf('<details class="build-details">'), html.indexOf('<!-- APP:HELP:END -->'));
+const about = html.slice(html.indexOf('<details data-bk-about class="build-details">'), html.indexOf('<!-- APP:HELP:END -->'));
 
 test('header is app name, language and help, not a second description or version', () => {
   for (const id of ['brandName', 'languageButton', 'helpButton']) assert.ok(header.includes('id="' + id + '"'));
@@ -14,7 +14,11 @@ test('header is app name, language and help, not a second description or version
 
 test('last Help item includes the real app license, runtime variant, UTC build and third-party notice', () => {
   assert.ok(about.includes('class="about-icon"') && about.includes('class="about-chevron"'));
-  assert.ok(about.includes(fs.readFileSync('LICENSE', 'utf8').trim()));
+  const original=fs.readFileSync('LICENSE','utf8').replace(/\r/g,'').trim();
+  assert.ok(about.replace(/\r/g,'').includes(original));
+  const rendered=fs.readFileSync('dist/index.html','utf8').replace(/\r/g,'');
+  const license=rendered.match(/<pre class="license-text" id="appLicenseText">([\s\S]*?)<\/pre>/)[1];
+  assert.equal(license.replaceAll('&quot;', '"').replaceAll('&#39;', "'").replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&amp;','&'),original);
   const lock = JSON.parse(fs.readFileSync('reverse-runtime.lock.json', 'utf8'));
   assert.ok(about.includes(lock.wasmLicense) && about.includes(lock.builderTag));
   assert.ok(about.includes('FFmpeg') && about.includes('x264'));

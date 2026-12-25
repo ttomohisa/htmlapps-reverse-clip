@@ -53,7 +53,7 @@ Acceptance: synthetic ST/MT real MP4 tests for 30fps reverse/ping-pong/AAC and d
 
 ## Phone footer and final Help metadata
 
-- Keep the untruncated app name, language switcher and Help in the header. Keep the footer (version, app MIT, repository) and local-processing badge off phones (up to 600px and short coarse-pointer landscape). Retain the three functional steps at 600px and below.
+- Keep the untruncated app name, language switcher and Help in the header. Keep the footer (version, app MIT, repository) and local-processing badge off phones (up to 820px and short coarse-pointer landscape). Retain the three functional steps at 820px and below.
 - Use the downward drop icon only for the desktop picker. Keep Choose video / Record video and a separate unfiltered file picker on small and touch-landscape screens. Hidden native inputs must not add keyboard stops.
 - End Help with About this app: version, application MIT text, ST/MT mode, UTC build time and distinct third-party licenses. Keep the Pages-only isolation helper separate from the bundled GPL runtime. MT help must explain isolation even after switching language; only ST supports direct offline opening. Keep the dialog scrollable and lock background scrolling.
 - Runtime binaries, security policy and previous release assets are unchanged.
@@ -509,3 +509,11 @@ STとMTのバイナリはそれぞれ別のSHA-256で固定し、FFmpeg Builder�
 ---
 
 **この仕様は実装の約束ではなく、Go/No-Go付きの開発契約である。** v0.1.0 / v0.6.0の技術Gateに合格したことを確認するまで、v1.0.0の完成可能性を保証しない。
+
+## Offline application information
+
+- Keep the app title, language switch and Help in the header. Use the desktop footer for the version, the app license and the configured GitHub link. At 820 CSS pixels or less hide the informational footer, preserving controls and operational notices.
+- Finish Help with a collapsed **アプリ情報 / About this app** section. Show the same release version, a UTC build timestamp and the original license. Keep the source address readable offline. A repository link opens only at the user's request.
+- Copy only the public app name, version, build time, variant and source revision when available. If clipboard access fails, offer the same text for manual copying. Never read the clipboard or include file paths or user input in this operation.
+- Test both languages with a keyboard, a narrow viewport and a clean offline browser. Verify the last line of the license is reachable, Escape closes Help and keyboard focus returns to the trigger.
+- Keep `src/app-info.json` aligned with `LICENSE`, the repository configuration and the actual distributed components. The builder reads these files locally through `scripts/expand-app-info.ps1`. Review the original attribution, license, notice, applicable source and distribution terms before changing a component or its recorded digest. Bundled text hashes use UTF-8 without BOM, trimmed and with LF line endings.
