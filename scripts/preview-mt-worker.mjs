@@ -2,8 +2,8 @@
 // ST root remains unchanged; MT must have COOP/COEP for SharedArrayBuffer.
 // This Worker does not fetch user media, contact APIs, or alter HTML contents.
 const ISOLATED_ROUTES = new Set([
-  '/index.mt.html',
-  '/index.mt.self-extract.html',
+  '/index.mt.html', '/index.mt',
+  '/index.mt.self-extract.html', '/index.mt.self-extract',
 ]);
 export default {
   async fetch(request, env) {

@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased
+## [1.2.1]
+
+- Restore audio options when WebKit can play a local video but its Worker cannot read it. Retry once for files up to 64 MiB.
+- オフラインでWebKitが音声を読み取れない場合、64 MiB以下の動画では一度だけブラウザ内で再試行します。
+- On desktop, Shift+Tab from the video preview now keeps Record video and Choose video visible below the header.
+- When you prefer reduced motion, the audio setting appears at full contrast as soon as it becomes available.
+- 動画を読み込んだ後、PCでShift＋Tabを押して「撮影する」「動画を選ぶ」に戻るときに、ボタンがヘッダーに隠れる不具合を修正しました。
+- 視差効果を減らす設定のとき、音声を選べるようになった瞬間も文字が薄くなりません。
 
 - Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
 - Add a version-only copy action with a manual fallback when clipboard access is denied.

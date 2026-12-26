@@ -1,5 +1,5 @@
 // Trusted selective isolation wrapper; never import executable code from PR artifacts.
-const ISOLATED_ROUTES = new Set(['/index.mt.html', '/index.mt.self-extract.html']);
+const ISOLATED_ROUTES = new Set(['/index.mt.html', '/index.mt', '/index.mt.self-extract.html', '/index.mt.self-extract']);
 export default {
   async fetch(request, env) {
     const asset = await env.ASSETS.fetch(request);

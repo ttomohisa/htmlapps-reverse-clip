@@ -188,6 +188,40 @@ def check_restore(page, source, tmp):
     print('[PASS] Restore after edits, cancel, failure and draft; identical MP4, no reload of encoder; source reset', flush=True)
 
 
+def check_source_keyboard(page, source):
+    """Exercise browser focus scrolling after a real load, before any pointer click."""
+    page.set_viewport_size({'width':1360, 'height':900})
+    page.emulate_media(reduced_motion='reduce')
+    page.evaluate("""() => {
+        const audio = document.querySelector('#audioInput');
+        const observer = new MutationObserver(() => {
+            if (audio.disabled) return;
+            window.firstEnabledOpacity = getComputedStyle(audio).opacity;
+            observer.disconnect();
+        });
+        observer.observe(audio, {attributes:true, attributeFilter:['disabled']});
+    }""")
+    page.locator('#sourceInput').set_input_files(source)
+    page.wait_for_function("() => document.activeElement.id === 'sourcePreviewHeading'")
+    for expected in ('captureButton', 'pickButton'):
+        page.keyboard.press('Shift+Tab')
+        geometry = page.evaluate("""async () => {
+            await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            const el = document.activeElement, r = el.getBoundingClientRect();
+            return {id:el.id, top:r.top, bottom:r.bottom, height:innerHeight,
+                    visible:el.matches(':focus-visible'),
+                    header:document.querySelector('header').getBoundingClientRect().bottom,
+                    center:el.contains(document.elementFromPoint(r.left+r.width/2, r.top+r.height/2))};
+        }""")
+        assert geometry['id'] == expected and geometry['visible'] and geometry['center'], geometry
+        assert geometry['header'] + 5 <= geometry['top'] < geometry['bottom'] <= geometry['height'] - 5, geometry
+    page.wait_for_function("() => window.firstEnabledOpacity !== undefined", timeout=60000)
+    assert page.evaluate("window.firstEnabledOpacity") == '1'
+    page.emulate_media(reduced_motion='no-preference')
+    page.set_viewport_size({'width':390, 'height':844})
+    page.reload()
+
+
 def main():
  with tempfile.TemporaryDirectory() as tmp:
   tmp=Path(tmp); source=tmp/'input.mp4'
@@ -207,6 +241,7 @@ def main():
      page.on('pageerror',lambda e:errors.append(str(e)))
      page.on('request',lambda r:remote.append(r.url) if r.url.startswith('http') and not r.url.startswith('http://127.0.0.1:') else None)
      page.goto(f'http://127.0.0.1:{server.server_port}/dist/{variant}')
+     check_source_keyboard(page, source)
      check_early_cancel(page, source)
      page.reload()
      page.locator('#sourceInput').set_input_files(source)
