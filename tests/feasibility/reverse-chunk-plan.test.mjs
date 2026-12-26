@@ -153,3 +153,62 @@ test('only the same source generation and snapped video plan have the same key',
     assert.notEqual(capture(),capture(changed),JSON.stringify(changed));
   }
 });
+
+// Run the production segment retry policy with the same errors the embedded
+// runtime sends across the worker boundary. Its message includes recent logs.
+function segmentHarness({variant='single-thread',failures=[],duration=15,invalidate=false}={}){
+  const start=html.indexOf('let segmentRetried=false;');
+  const stop=html.indexOf('async function encodeVideo()',start);
+  assert.ok(start>=0&&stop>start,'Missing bounded segment recovery');
+  const calls=[],status={textContent:''};
+  let ms=0,current=true;
+  const run=runInNewContext(html.slice(start,stop)+'\nrunVideoSegment',{
+    RUNTIME_VARIANT:variant,performance:{now:()=>ms},isCurrentJob:()=>current,
+    $:id=>{assert.equal(id,'#reverseStatus');return status;},translate:key=>key,
+    runFromSource:async command=>{
+      calls.push(command);
+      ms+=duration;
+      if(invalidate)current=false;
+      const fault=failures.shift();
+      if(fault)throw fault;
+      return command;
+    }
+  });
+  return {calls,status,run};
+}
+function segmentTrap(){
+  return Object.assign(new Error("access to a null reference (evaluating 'entryFunction(argc,argv)')\nRecent FFmpeg log:\n[stderr] Duration: 00:00:02.00"),{name:'RuntimeError'});
+}
+test('retries just the failed ST segment once without repeating earlier work',async()=>{
+  const env=segmentHarness({failures:[null,segmentTrap(),null,segmentTrap()]});
+  const a={index:1},b={index:2},c={index:3};
+  assert.equal(await env.run(a),a);
+  assert.equal(await env.run(b),b);
+  assert.equal(env.status.textContent,'reverseSegmentRetry');
+  await assert.rejects(env.run(c),/null reference/);
+  assert.deepEqual(env.calls,[a,b,b,c]);
+  assert.equal(env.calls[1],env.calls[2]);
+  assert.equal((html.match(/await runVideoSegment\(/g)||[]).length,1);
+  assert.ok(html.includes('const part=await runVideoSegment('));
+  assert.ok(html.includes('const encoded=await runFromSource('));
+});
+test('a repeated trap fails, without publishing an incomplete MP4',async()=>{
+  const env=segmentHarness({failures:[segmentTrap(),segmentTrap()]});
+  await assert.rejects(env.run('one'),/null reference/);
+  assert.deepEqual(env.calls,['one','one']);
+});
+for(const [name,options]of[
+  ['retired job',{invalidate:true}],
+  ['MT job',{variant:'multi-thread'}],
+  ['late failure',{duration:10001}],
+  ['matching text in an ordinary error',{failures:[new Error('access to a null reference')]}],
+  ['message only in the log',{failures:[Object.assign(new Error('decode failed\nRecent FFmpeg log:\naccess to a null reference'),{name:'RuntimeError'})]}],
+  ['other Wasm failure',{failures:[new WebAssembly.RuntimeError('unrelated failure')]}],
+  ['abort',{failures:[Object.assign(new Error('cancelled'),{name:'AbortError'})]}],
+  ['read error',{failures:[Object.assign(new Error('read failed'),{name:'NotReadableError'})]}]
+])test('no segment restart for '+name,async()=>{
+  const env=segmentHarness({failures:[segmentTrap()],...options});
+  await assert.rejects(env.run('segment'));
+  assert.equal(env.status.textContent,'');
+  assert.equal(env.calls.length,1);
+});

@@ -2,6 +2,8 @@
 
 ## Overview
 
+Reverse Clip uses a new Worker per `BrowserFFmpeg.run` call. The ST export loop can repeat one video segment per export after an early null reference trap, including when playback is available but the runtime fails during encoding. The worker adapter forwards the exception name and message separately and appends recent logs. Recovery checks the name and the first message line only. It keeps the same segment plan, source, abort signal and validation checks. Invalidating the job prevents a retry or a stale result.
+
 The repository separates editable source from the release artifact:
 
 ```text

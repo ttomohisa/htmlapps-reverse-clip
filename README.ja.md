@@ -139,6 +139,10 @@ FFmpeg WASMのバイナリ・対応ソース・ライセンス補足文書はSHA
 
 FFmpeg・x264・Emscripten等の[対応ソース](https://github.com/ttomohisa/htmlapps-ffmpeg-wasm-builder/releases/download/video-reverse-v1.10.6/ffmpeg-wasm-sources-v1.10.6.tar.gz)と[GPL補足文書](https://github.com/ttomohisa/htmlapps-ffmpeg-wasm-builder/releases/download/video-reverse-v1.10.6/VIDEO_REVERSE_LICENSE_ADDENDUM.md)は公開済みです。アプリ本体がMITでも、組み込まれたFFmpeg/x264 WASMのGPLライセンスは別に適用されます。詳細は[第三者ライセンス表記](THIRD_PARTY_NOTICES.md)を参照してください。
 
+## v1.2.2
+
+ST版でMP4作成中に特定のエラーが起きると、止まった区間だけを一度やり直します。[リリースノート](docs/release/V122_RELEASE_NOTES.md)
+
 ## v1.2.1
 
 動画を読み込んだ後、PCでShift＋Tabを押して「撮影する」「動画を選ぶ」に戻るときに、ボタンがヘッダーに隠れる不具合を修正しました。[リリースノート](docs/release/V121_RELEASE_NOTES.md) · [変更履歴](CHANGELOG.md)
