@@ -31,6 +31,7 @@ node --test tests/feasibility/threading-distribution.test.mjs tests/feasibility/
 ## Hosted MT and Pages
 
 - Serve each MT HTML over HTTPS or localhost with `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`. Confirm `crossOriginIsolated === true` and `typeof SharedArrayBuffer === 'function'`. Repeat the MP4 check. Without isolation, the app must explain why conversion is unavailable, not silently switch to ST.
+- On a PR preview, open both MT files and check the final response after redirects. The extensionless paths `/index.mt` and `/index.mt.self-extract` also need isolation headers. The ST root must stay unisolated.
 - The staged Pages root (`pages-dist/index.html`) and raw MT file (`pages-dist/index.mt.html`) must match the readable ST and MT builds. Only `pages-dist/mt/index.html` includes the same-origin isolation helper and may reload once to install it. The raw MT file is for hosts that provide isolation headers.
 - After the page and any isolation helper load, verify that no video data leaves the browser and no remote codec, analytics or CDN request occurs.
 
