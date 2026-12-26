@@ -6,6 +6,8 @@
 - With reduced motion enabled, show the audio choice at full opacity as soon as the track check enables it.
 - Exercise both paths with a real AAC/MP4 source on ST and isolated MT. Keep the editor, saved MP4, runtime and source-replacement behavior unchanged.
 
+If a Worker cannot read the selected file while checking audio, retry once with the existing in-memory fallback for files up to 64 MiB. Check the current source and cancellation state again after reading. A codec error must not trigger a copy.
+
 ## v1.2.0 — editor, MP4 export and distribution
 
 This section supersedes the historical release plans below. Earlier gates are archived evidence, not claims of current device support.

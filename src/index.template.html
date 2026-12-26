@@ -2458,6 +2458,7 @@ SOFTWARE.</pre>
         return true;
       }
       function isWorkerFileReadError(error) {
+        if (error?.name === 'NotReadableError') return true;
         return /FileReaderSync|readAsArrayBuffer|NotReadableError|requested file could not be read/i
           .test(String(error?.message || error));
       }
@@ -2541,8 +2542,21 @@ SOFTWARE.</pre>
           });
           if(!current())return;
           state.audioInspectRunner=inspector;
-          const audio=await inspectAudioTrack(inspector,state.copiedInput||file,
-            Boolean(state.copiedInput),controller.signal);
+          let audio;
+          try {
+            audio=await inspectAudioTrack(inspector,state.copiedInput||file,
+              Boolean(state.copiedInput),controller.signal);
+          } catch (error) {
+            // WebKit can play a local file while denying WorkerFS access to it.
+            // Apply the same one-time, size-limited retry as video export.
+            if(!current() || state.copiedInput || file.size>INPUT_MEMORY_LIMIT ||
+                !isWorkerFileReadError(error))throw error;
+            const copy=await copySelectedFile(file,generation);
+            if(!copy || !current())return;
+            state.copiedInput=copy;
+            state.inputTransport='memory';
+            audio=await inspectAudioTrack(inspector,copy,true,controller.signal);
+          }
           if(!current())return;
           const codec=audio?.codec||null, channels=audio?.channels;
           const supported=['aac','mp3','opus','flac'].includes(codec) &&

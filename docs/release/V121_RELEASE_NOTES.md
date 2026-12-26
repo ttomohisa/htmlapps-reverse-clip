@@ -2,12 +2,14 @@
 
 ## 変更点
 
+- オフラインで動画を再生できても音声が選べない場合に、64 MiB以下のファイルに限りブラウザ内で読み込みを再試行します。
 - 動画を読み込んだ後、PCでShift＋Tabを押して「撮影する」「動画を選ぶ」に戻るときに、ボタンがヘッダーに隠れる不具合を修正しました。
 - 視差効果を減らす設定のとき、音声を選べるようになった瞬間も文字が薄くなりません。
 - ヘルプの「アプリ情報」で、保存版でもライセンスとバージョンを確認できます。
 
 ## What's new
 
+- When WebKit can play a local video but a worker cannot read it, audio detection now retries for files up to 64 MiB.
 - On desktop, Shift+Tab from the video preview now keeps Record video and Choose video visible below the header.
 - When you prefer reduced motion, the audio setting appears at full contrast as soon as it becomes available.
 - Check the version and licenses offline under About this app in Help.
