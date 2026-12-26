@@ -993,7 +993,7 @@
         <h3 data-i18n="helpNotesTitle">制限と注意</h3>
         <ul>
           <li data-i18n="helpNoteTemplate">初期設定は15fps・音声なし。区間は0.5〜10秒（5秒超は試験対応）。1080pと30fpsは5秒までで、30fpsは長辺720px以下の設定で使えます。</li>
-          <li data-i18n="helpNoteDuringConversion">作成中に動画や設定を変えるには、先に「処理を中止」を押してください。</li>
+          <li data-i18n="helpNoteDuringConversion">作成中に動画や設定を変えるには、先に「処理を中止」を押してください。ST版では処理が一時的に止まると、その区間だけを一度やり直す場合があります。</li>
           <li data-i18n="helpNoteReplace">再読み込みで編集内容や未保存のMP4は消えます。動画を替える前に保存してください。</li>
           <li data-i18n="helpNoteStorage">MOVやHEVCはブラウザーによって再生できません。</li>
           <li data-i18n="helpNoteBrowser">Androidで読み込めないときは「ファイルから選択」をお試しください。直接読めない動画は64 MiB以下に限り、端末のメモリに一時コピーして再試行します。</li>
@@ -1238,7 +1238,7 @@ SOFTWARE.</pre>
     "flowReplaceMessage": "まだダウンロードしていない結果があります。別の動画を読み込むと、このMP4は使えなくなります。",
     "flowReplaceConfirm": "動画を入れ替える",
     "helpNoteReplace": "再読み込みで編集内容や未保存のMP4は消えます。動画を替える前に保存してください。",
-    "helpNoteDuringConversion": "作成中に動画や設定を変えるには、先に「処理を中止」を押してください。",
+    "helpNoteDuringConversion": "作成中に動画や設定を変えるには、先に「処理を中止」を押してください。ST版では処理が一時的に止まると、その区間だけを一度やり直す場合があります。",
     "flowOutputDimensions": "出力：{width} × {height}px・{fps}fps",
     "workspaceTitle": "動画を読み込む",
     "workspaceBody": "ブラウザー内でプレビューして短い範囲を選びます。",
@@ -1357,6 +1357,7 @@ SOFTWARE.</pre>
     "resultInfo": "{duration}秒・{size}・映像のみ・{chunks}区間・処理時間{elapsed}秒",
     "reverseSourcePreparing": "動画を端末内で準備中です…",
     "reverseSourceUnreadable": "選択した動画を読み込めません。写真・クラウド上の動画を端末に保存してから選び直してください。",
+    "reverseSegmentRetry": "映像の一部をもう一度作成しています…",
     "reverseMemoryRetry": "直接読み込めなかったため、端末内の一時コピーで再試行しています…",
     "reverseMemoryLimit": "この動画は大きいため、読み込み方法を切り替えられません。64MiB以下の動画を端末に保存して選び直してください。",
     "rangePlan": "完成動画の長さ：{duration}秒",
@@ -1441,7 +1442,7 @@ SOFTWARE.</pre>
     "flowReplaceMessage": "This MP4 has not been downloaded yet. Loading another video will discard the result.",
     "flowReplaceConfirm": "Replace video",
     "helpNoteReplace": "Save before reloading or switching videos. Reloading clears your edits and unsaved MP4.",
-    "helpNoteDuringConversion": "To change the video or settings during export, use “Cancel conversion” first.",
+    "helpNoteDuringConversion": "To change the video or settings during export, use “Cancel conversion” first. The ST edition may retry one interrupted section of video once.",
     "flowOutputDimensions": "Output: {width} × {height}px · {fps}fps",
     "workspaceTitle": "Load a video",
     "workspaceBody": "Preview locally and select a short section.",
@@ -1560,6 +1561,7 @@ SOFTWARE.</pre>
     "resultInfo": "{duration}s · {size} · silent video · {chunks} chunks · {elapsed}s processing",
     "reverseSourcePreparing": "Preparing a local copy of the selected video…",
     "reverseSourceUnreadable": "Could not read the selected video. Save it locally on your device, then select it again instead of selecting it directly from a cloud or photo provider.",
+    "reverseSegmentRetry": "Retrying this part of the video…",
     "reverseMemoryRetry": "Direct reading failed. Retrying with a temporary local copy…",
     "reverseMemoryLimit": "This file is too large for safe in-memory fallback. Save a local video under 64 MiB and select it again.",
     "rangePlan": "Output length: {duration}s",
@@ -3019,6 +3021,26 @@ SOFTWARE.</pre>
               return runWithInput(copy,true);
             }
           }
+          // Each runner.run creates a new Worker. On a valid local MP4 the ST
+          // runtime once trapped while encoding a segment. Retry only that
+          // segment, at most once per export, preserving validated chunks.
+          let segmentRetried=false;
+          async function runVideoSegment(command){
+            const began=performance.now();
+            try{
+              return await runFromSource(command);
+            }catch(error){
+              // BrowserFFmpeg forwards name and message, then appends its logs.
+              // Never classify a diagnostic line as the originating exception.
+              const firstLine=String(error?.message||'').split(/\r?\n/,1)[0];
+              if(segmentRetried||RUNTIME_VARIANT!=='single-thread'||!isCurrentJob()||
+                 performance.now()-began>10000||error?.name!=='RuntimeError'||
+                 !/^access to a null reference(?:\s*\(|$)/i.test(firstLine))throw error;
+              segmentRetried=true;
+              $('#reverseStatus').textContent=translate('reverseSegmentRetry');
+              return runFromSource(command);
+            }
+          }
           async function encodeVideo(){
             currentStage='video-segments';
             // Keep all mutable buffers scoped to this pass. The join remuxes
@@ -3031,7 +3053,7 @@ SOFTWARE.</pre>
                 (chunk.direction==='forward'?'pingpongForwardChunk':'pingpongReturnChunk'):'reverseChunk';
               const progress=p=>setJobProgress(i,p,partKey,{current:i+1,total:count});
               progress(0);
-              const part=await runFromSource(inputPath=>({
+              const part=await runVideoSegment(inputPath=>({
                 outputs:['/reverse.mp4'],
                 args:['--input',inputPath,'--output','/reverse.mp4',
                   '--start-time',String(chunk.start),'--duration',String(chunk.duration),

@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.2.2]
+
+- When WebKit interrupts a short ST video export with a null reference error, retry the affected segment once. Preserve the completed segments and keep Cancel available.
+- ST版で動画の作成中に特定のエラーが起きたとき、すでに作成した映像を残し、止まった区間だけを一度やり直します。再試行中も中止できます。
+
 ## [1.2.1]
 
 - Restore audio options when WebKit can play a local video but its Worker cannot read it. Retry once for files up to 64 MiB.

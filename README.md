@@ -139,6 +139,10 @@ Open **? → About this app** for the version, license, ST/MT variant and UTC bu
 
 The matching [FFmpeg/x264/Emscripten corresponding source](https://github.com/ttomohisa/htmlapps-ffmpeg-wasm-builder/releases/download/video-reverse-v1.10.6/ffmpeg-wasm-sources-v1.10.6.tar.gz) and [GPL notice addendum](https://github.com/ttomohisa/htmlapps-ffmpeg-wasm-builder/releases/download/video-reverse-v1.10.6/VIDEO_REVERSE_LICENSE_ADDENDUM.md) are publicly available. The MIT license for the application does **not** relicense the bundled GPL runtime. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
+## v1.2.2
+
+The ST edition can now retry one interrupted segment during MP4 creation without starting the whole video over. [Release notes](docs/release/V122_RELEASE_NOTES.md)
+
 ## v1.2.1
 
 On desktop, Shift+Tab from the video preview now keeps Record video and Choose video visible below the header. [Release notes](docs/release/V121_RELEASE_NOTES.md) · [Changelog](CHANGELOG.md)

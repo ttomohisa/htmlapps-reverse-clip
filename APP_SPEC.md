@@ -1,5 +1,10 @@
 # Reverse Clip / 動画逆再生 — APP_SPEC.md
 
+## v1.2.2 — recovering an interrupted ST video segment
+
+- For ST video encoding, retry the affected segment once per export if its Worker reports a `RuntimeError` for access to a null reference in the first ten seconds of that segment. Display the retry status in the active language and preserve the completed chunks, current settings and cancellation.
+- Only a current job can retry. Do not replay a second failed segment or use this path for audio, joining, MT, input errors or a matching log line. Retain the existing bounded file-read fallback and the full MP4 validation before publishing results.
+
 ## v1.2.1 — keyboard access to the source
 
 - After loading a video on desktop, Shift+Tab from the preview heading reaches Record video, then Choose video. Keep the entire focus ring below the sticky header and the center of each button visible. On phones, also allow for the step navigation when returning to the video picker. In a short landscape viewport keep the focus ring on Choose from files above the bottom edge.
