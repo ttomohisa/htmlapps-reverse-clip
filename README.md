@@ -44,7 +44,7 @@ Both **MT** files require cross-origin isolation and SharedArrayBuffer. They can
 
 ## How to use
 
-1. **Video:** Choose or drop a short H.264 MP4. On a phone, use **Choose video** or **Record video**. If your photos app cannot open the video, try **Choose from files**.
+1. **Video:** Choose or drop a short H.264 MP4. On desktop, press Shift+Tab after loading to return to the video buttons. On a phone, use **Choose video** or **Record video**. If your photos app cannot open the video, try **Choose from files**.
 2. **Edit:** Use **Select 5s from here** at the desired scene, or set the boundaries with the timeline or time fields. Near the end it selects the remaining time, with a minimum of the final half-second. You can play a valid source selection even with incompatible export settings. Use **Switch to 15fps** when that change makes the selection exportable.
 3. Select **Reverse** or **Ping-pong**.
 4. Start with **360px or 720px long edge**. The 720p and 1080p presets are experimental. For 30fps, select at most 5 seconds and a long-edge preset of 720px or less.
@@ -129,7 +129,7 @@ The build verifies FFmpeg WebAssembly files by SHA-256 before embedding them. Se
 
 ## Dependencies and licenses
 
-Open **? → About this app** for the version, license, ST/MT variant and UTC build timestamp. The v1.2.0 downloads use the source commit time. On a phone this information stays available even though the footer is hidden.
+Open **? → About this app** for the version, license, ST/MT variant and UTC build timestamp. Release downloads use the source commit time. On a phone this information stays available even though the footer is hidden.
 
 | Component | Version / source | License | Purpose |
 | --- | --- | --- | --- |
@@ -139,9 +139,9 @@ Open **? → About this app** for the version, license, ST/MT variant and UTC bu
 
 The matching [FFmpeg/x264/Emscripten corresponding source](https://github.com/ttomohisa/htmlapps-ffmpeg-wasm-builder/releases/download/video-reverse-v1.10.6/ffmpeg-wasm-sources-v1.10.6.tar.gz) and [GPL notice addendum](https://github.com/ttomohisa/htmlapps-ffmpeg-wasm-builder/releases/download/video-reverse-v1.10.6/VIDEO_REVERSE_LICENSE_ADDENDUM.md) are publicly available. The MIT license for the application does **not** relicense the bundled GPL runtime. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-## v1.2.0
+## v1.2.1
 
-Restore the last finished MP4, change audio without re-encoding matching video, or save a draft that already matches your output settings. This version also fixes reverse exports that failed for some selections, such as 2.1 seconds at 15fps. [Release notes](docs/release/V120_RELEASE_NOTES.md) · [Changelog](CHANGELOG.md)
+On desktop, Shift+Tab from the video preview now keeps Record video and Choose video visible below the header. [Release notes](docs/release/V121_RELEASE_NOTES.md) · [Changelog](CHANGELOG.md)
 
 Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for development guidance.
 

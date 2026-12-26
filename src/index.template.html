@@ -449,7 +449,7 @@
       .app-confirm-button { min-height: 48px; font-size: 14px; }
     }
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+      *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation-duration: .01ms !important; }
     }
     /* Reverse Clip picker and editing controls. */
     .rc-drop { text-align:center; border:1px dashed #8daa9e; border-radius:var(--radius); padding:30px 16px; background:#f6faf8; }
@@ -564,7 +564,7 @@
     .rc-editor-layout, .rc-result-media, .rc-result-controls, #videoArea, #reversePanel { min-width:0; }
     .rc-pane-head { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:4px 12px; }
     .rc-pane-head h3, #resultTitle, .rc-export .rc-section-heading { margin:0; font-size:18px; line-height:1.4; }
-    #resultTitle, #sourcePreviewHeading { scroll-margin-top:calc(var(--header-height) + 16px); }
+    #resultTitle, #sourcePreviewHeading, .rc-drop button { scroll-margin-top:calc(var(--header-height) + 16px); }
     .rc-source-name { color:var(--muted); font-size:13px; overflow-wrap:anywhere; }
     .rc-import-icon { display:block; width:40px; height:40px; margin:0 auto 12px; color:var(--accent); }
     .rc-drop .rc-swap-title, .rc-output-jump { display:none; }
@@ -572,6 +572,7 @@
     #settingsHeading:focus-visible, #sourcePreviewHeading:focus-visible, #resultTitle:focus-visible { outline:2px solid var(--focus); outline-offset:3px; border-radius:3px; }
     .rc-drop h3 { font-size:20px; }
     .rc-drop .button-row { max-width:370px; }
+    .rc-drop button { scroll-margin-bottom:8px; }
     .rc-drop button:disabled { opacity:.55; cursor:not-allowed; }
     @media (max-width: 767px), (pointer: coarse) and (max-height: 600px) {
       .rc-drop .rc-import-title, .rc-drop .rc-import-icon { display:none; }
@@ -666,7 +667,7 @@
       #rcWorkflow[data-flow-step="edit"] .workspace-head { flex-direction:row; align-items:center; gap:8px; }
       #rcWorkflow[data-flow-step="edit"] .rc-output-jump { display:inline-flex; align-items:center; gap:4px; min-height:44px; padding:4px; font:inherit; font-size:13px; font-weight:650; color:var(--accent); background:none; border:0; cursor:pointer; }
       .rc-output-jump svg { width:15px; height:15px; }
-      #settingsHeading { scroll-margin-top:calc(var(--header-height) + 64px); }
+      #settingsHeading, .rc-drop button { scroll-margin-top:calc(var(--header-height) + 64px); }
       .rc-pane-head h3 { font-size:15px; }
       .rc-video { margin:6px 0; }
       .rc-trim { margin-top:10px; }
@@ -980,7 +981,7 @@
       <!-- APP:HELP:BEGIN -->
         <h3 data-i18n="helpBasicsTitle">使い方</h3>
         <ol>
-          <li data-i18n="helpStep1">動画を選ぶか、カメラで撮影します。</li>
+          <li data-i18n="helpStep1">動画を選ぶか、カメラで撮影します。PCでは読み込み後にShift＋Tabで選択ボタンに戻れます。</li>
           <li><span data-i18n="helpStep2">タイムラインの両端を動かすか、開始と終了の秒数を入力します。</span><span class="rc-mobile-only" data-i18n="helpMobileJump">「出力設定へ」で設定に移れます。</span></li>
           <li data-i18n="helpStep3">逆再生か往復再生を選び、画質と音声を設定します。MP4を作成し、再生してから保存します。</li>
         </ol>
@@ -1309,7 +1310,7 @@ SOFTWARE.</pre>
     "rangeTooLong": "区間は最大10秒までです。自動で短くすることはありません。",
     "memoryNotice": "各区間で保持する映像フレームの概算: 最大約{mib}MiB（実際のメモリ使用量はこれより大きくなります）",
     "helpBasicsTitle": "使い方",
-    "helpStep1": "動画を選ぶか、カメラで撮影します。",
+    "helpStep1": "動画を選ぶか、カメラで撮影します。PCでは読み込み後にShift＋Tabで選択ボタンに戻れます。",
     "helpStep2": "タイムラインの両端を動かすか、開始と終了の秒数を入力します。",
     "helpMobileJump": "「出力設定へ」で設定に移れます。",
     "helpStep3": "逆再生か往復再生を選び、画質と音声を設定します。MP4を作成し、再生してから保存します。",
@@ -1512,7 +1513,7 @@ SOFTWARE.</pre>
     "rangeTooLong": "The maximum segment is 10 seconds. The app will not shorten your selection automatically.",
     "memoryNotice": "Approximate buffered frames per segment: up to ~{mib}MiB (actual RAM use is higher).",
     "helpBasicsTitle": "How to use",
-    "helpStep1": "Choose a video or record one if your device supports it.",
+    "helpStep1": "Choose a video or record one if supported. On desktop, use Shift+Tab to return to the video buttons after loading.",
     "helpStep2": "Move the handles on the timeline or enter start and end times.",
     "helpMobileJump": "Tap “Go to output” to reach the settings.",
     "helpStep3": "Choose Reverse or Ping-pong, set the quality and audio, then create, preview and save the MP4.",
@@ -3284,6 +3285,17 @@ SOFTWARE.</pre>
       $('#sourceInput').addEventListener('change',e=>{void chooseFile(e.target.files?.[0]);e.target.value='';});$('#fileFallbackButton').addEventListener('click',()=>$('#fileFallbackInput').click());$('#fileFallbackInput').addEventListener('change',e=>{void chooseFile(e.target.files?.[0]);e.target.value='';});
       $('#captureInput').addEventListener('change',e=>{void chooseFile(e.target.files?.[0]);e.target.value='';});
       const drop=$('#dropZone');
+      // A focused button can be inside the viewport but covered by the sticky bars.
+      drop.addEventListener('focusin',({target})=>requestAnimationFrame(()=>{
+        if(!target.matches('button:focus-visible'))return;
+        const rect=target.getBoundingClientRect();
+        const header=$('.app-header').getBoundingClientRect().bottom;
+        const steps=$('#rcFlowNav').getBoundingClientRect().bottom;
+        const clearTop=Math.max(header,steps)+8;
+        const shift=rect.top<clearTop ? Math.floor(rect.top-clearTop)
+          : Math.max(0,Math.ceil(rect.bottom+8-window.innerHeight));
+        if(shift)window.scrollBy({top:shift,behavior:'instant'});
+      }));
       drop.addEventListener('dragover',e=>{
         e.preventDefault();
         if (conversionController && e.dataTransfer) e.dataTransfer.dropEffect='none';

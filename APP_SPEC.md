@@ -1,5 +1,11 @@
 # Reverse Clip / 動画逆再生 — APP_SPEC.md
 
+## v1.2.1 — keyboard access to the source
+
+- After loading a video on desktop, Shift+Tab from the preview heading reaches Record video, then Choose video. Keep the entire focus ring below the sticky header and the center of each button visible. On phones, also allow for the step navigation when returning to the video picker. In a short landscape viewport keep the focus ring on Choose from files above the bottom edge.
+- With reduced motion enabled, show the audio choice at full opacity as soon as the track check enables it.
+- Exercise both paths with a real AAC/MP4 source on ST and isolated MT. Keep the editor, saved MP4, runtime and source-replacement behavior unchanged.
+
 ## v1.2.0 — editor, MP4 export and distribution
 
 This section supersedes the historical release plans below. Earlier gates are archived evidence, not claims of current device support.
