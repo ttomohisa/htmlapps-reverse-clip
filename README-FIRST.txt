@@ -1,4 +1,4 @@
-Reverse Clip v1.2.0 | 動画逆再生
+Reverse Clip v1.2.1 | 動画逆再生
 
 オフラインで使うには、配布版の「.mt」が付かないHTMLを1つ選び、
 Chromeで開いてください。再読み込みすると編集内容と未保存のMP4は消えます。
@@ -13,11 +13,11 @@ the most recent finished clip for the current source in this tab.
 Downloads / 配布版:
 https://github.com/ttomohisa/htmlapps-reverse-clip/releases/latest
 
-v1.2.0 file names / ファイル名:
-  reverse-clip-v1.2.0.html                  ST, offline / オフライン用
-  reverse-clip-v1.2.0.self-extract.html     ST, compressed / 自己展開版
-  reverse-clip-v1.2.0.mt.html               MT, hosted / Web配信用
-  reverse-clip-v1.2.0.mt.self-extract.html  MT, hosted / Web配信用・自己展開版
+v1.2.1 file names / ファイル名:
+  reverse-clip-v1.2.1.html                  ST, offline / オフライン用
+  reverse-clip-v1.2.1.self-extract.html     ST, compressed / 自己展開版
+  reverse-clip-v1.2.1.mt.html               MT, hosted / Web配信用
+  reverse-clip-v1.2.1.mt.self-extract.html  MT, hosted / Web配信用・自己展開版
 
 MT needs a cross-origin-isolated web server and SharedArrayBuffer.
 MT版は隔離設定が必要です。HTMLを直接開く場合はST版を使ってください。

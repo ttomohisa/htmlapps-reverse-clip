@@ -1,4 +1,4 @@
-# Reverse Clip v1.2.0: offline and standalone verification
+# Reverse Clip v1.2.1: offline and standalone verification
 
 Use the **single-thread (ST)** build for direct `file://` access. The **multi-thread (MT)** build needs an isolated web host. Check **? → About this app** for the version, ST/MT mode and UTC build timestamp. The [published downloads](https://github.com/ttomohisa/htmlapps-reverse-clip/releases/latest) may differ from a source checkout.
 
@@ -19,13 +19,13 @@ node --test tests/feasibility/threading-distribution.test.mjs tests/feasibility/
 | MT | `index.mt.html` | `index.mt.self-extract.html` | `self-extract-manifest.mt.json` |
 
 - Verify that `reverse-clip.html` and `reverse-clip.mt.html` at the repository root match their readable builds byte for byte. Each gzip payload must restore the corresponding readable HTML exactly. The tests check the app version, threading mode, byte lengths and SHA-256 values for the readable file, gzip payload and wrapper.
-- In a release, the HTML filenames use `reverse-clip-v1.2.0` instead of `index`. The manifests keep the build filenames. Compare the SHA-256 hashes of the downloaded files with the matching entries in `SHA256SUMS.txt` from **the same release**, not a separate local build.
+- In a release, the HTML filenames use `reverse-clip-v1.2.1` instead of `index`. The manifests keep the build filenames. Compare the SHA-256 hashes of the downloaded files with the matching entries in `SHA256SUMS.txt` from **the same release**, not a separate local build.
 - To repeat a build with the same source timestamp, set `$env:SOURCE_DATE_EPOCH = git show -s --format=%ct HEAD` before building from a clean Git checkout. Use the same toolchain and checkout settings for both runs. Without that variable, local builds use the current UTC time.
 
 ## Direct offline ST check
 
 1. Copy each ST HTML to an empty directory. Disconnect from the network and open each file directly in Chrome. Confirm `location.protocol === 'file:'`. Reload and check that the editor appears without console or CSP errors. Both files need `DecompressionStream` for the embedded runtime. The self-extracting file also uses it to open the editor.
-2. Select a short H.264 MP4. Choose 0–1s, a 360px long edge, 15fps and no audio. Create a reverse MP4, edit the filename, save and play the downloaded file. Check frame order and duration, not just the on-page preview. On a source longer than 2.2s, repeat at 15fps with 0–2.1s (32 frames) and 0.1–2.2s (31 frames) to exercise both sides of a chunk boundary.
+2. Select a short H.264 MP4. On desktop, press Shift+Tab twice from the preview heading. Check that the focus ring for each video picker stays visible below the header and Enter opens the picker. Dismiss it to keep the original file. Choose 0–1s, a 360px long edge, 15fps and no audio. Create a reverse MP4, edit the filename, save and play the downloaded file. Check frame order and duration, not just the on-page preview. On a source longer than 2.2s, repeat at 15fps with 0–2.1s (32 frames) and 0.1–2.2s (31 frames) to exercise both sides of a chunk boundary.
 3. Confirm there are no HTTP(S) requests during loading, conversion or saving. Both builds must retain `connect-src 'none'` with local Blob workers and WASM enabled. Do not use native sharing during this network check.
 
 ## Hosted MT and Pages

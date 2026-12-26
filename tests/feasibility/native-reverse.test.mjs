@@ -15,7 +15,7 @@ function run(args, binary = 'ffmpeg') {
 }
 function frameIds(mp4) {
   const data = run(['-hide_banner', '-loglevel', 'error', '-i', mp4,
-    '-vf', 'scale=1:1:flags=neighbor,format=rgb24', '-vsync', '0',
+    '-vf', 'scale=1:1:flags=neighbor,format=rgb24', '-fps_mode', 'passthrough',
     '-f', 'rawvideo', '-pix_fmt', 'rgb24', 'pipe:1']);
   const ids = [];
   for (let at = 0; at < data.length; at += 3) ids.push(Math.round((data[at] - 10) / 5));
