@@ -1,5 +1,10 @@
 # Reverse Clip / 動画逆再生 — APP_SPEC.md
 
+## v1.2.4 — headings for video selection
+
+- Show or hide each picker heading together with its text. In both languages the initial narrow or short touch layout omits the desktop drop instruction and its heading. Keep the picker group named and the file and camera actions available.
+- On desktop, expose exactly one level-three picker heading. It changes from “Drop a video here” to “Change video” after loading. Preserve keyboard focus on the source preview and the existing tab order.
+
 ## v1.2.3 — recovering an interrupted ST audio encode
 
 - Extend the v1.2.2 recovery rule to the optional AAC encoding step. Use the existing single retry per export for either one video segment or audio encoding. Retry only a current job within ten seconds of the affected step starting, for a RuntimeError whose first message line matches the observed null reference error.

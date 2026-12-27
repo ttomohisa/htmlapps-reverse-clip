@@ -577,7 +577,6 @@
     @media (max-width: 767px), (pointer: coarse) and (max-height: 600px) {
       .rc-drop .rc-import-title, .rc-drop .rc-import-icon { display:none; }
       .rc-drop { padding:8px 0 0; background:transparent; border:0; }
-      .rc-drop h3:has(.rc-import-title) { margin:0; }
       .rc-drop p { margin-bottom:12px; }
     }
     .rc-source-status:has(#loadStatus[data-phase="empty"]),
@@ -647,7 +646,7 @@
       #rcWorkflow:has(#videoArea:not([hidden])) .rc-drop h3 { font-size:14px; margin:0; color:var(--muted); }
       #rcWorkflow:has(#videoArea:not([hidden])) .rc-drop > :is(p,svg) { display:none; }
       #rcWorkflow:has(#videoArea:not([hidden])) .rc-drop .rc-import-title { display:none; }
-      #rcWorkflow:has(#videoArea:not([hidden])) .rc-drop .rc-swap-title { display:inline; }
+      #rcWorkflow:has(#videoArea:not([hidden])) .rc-drop .rc-swap-title { display:block; }
       #rcWorkflow:has(#videoArea:not([hidden])) .rc-drop .button-row { width:auto; margin:0; }
       #rcWorkflow:has(#videoArea:not([hidden])) .rc-drop .button { min-height:40px; padding:6px 14px; }
       #rcWorkflow:has(#videoArea:not([hidden])) .rc-drop .primary { color:var(--accent); border-color:var(--line); background:var(--surface); }
@@ -820,7 +819,8 @@
       <path d="M9 6v20m14-20v20M4 12h5m-5 8h5m14-8h5m-5 8h5"/>
       <path d="M16 11v10m-4-4 4 4 4-4"/>
     </svg>
-    <h3 id="fileActionHeading"><span class="rc-import-title" data-i18n="dropTitle">動画をここにドロップ</span><span class="rc-swap-title" data-i18n="swapVideo">動画を変更</span></h3>
+    <h3 id="fileActionHeading" class="rc-import-title" data-i18n="dropTitle">動画をここにドロップ</h3>
+    <h3 class="rc-swap-title" data-i18n="swapVideo">動画を変更</h3>
     <p data-i18n="dropHint">MP4 / MOV · 最大1 GiB · H.264 MP4推奨</p>
     <div class="button-row rc-center">
       <button class="button primary" type="button" id="pickButton" data-i18n="pick">動画を選ぶ</button>

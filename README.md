@@ -139,6 +139,10 @@ Open **? → About this app** for the version, license, ST/MT variant and UTC bu
 
 The matching [FFmpeg/x264/Emscripten corresponding source](https://github.com/ttomohisa/htmlapps-ffmpeg-wasm-builder/releases/download/video-reverse-v1.10.6/ffmpeg-wasm-sources-v1.10.6.tar.gz) and [GPL notice addendum](https://github.com/ttomohisa/htmlapps-ffmpeg-wasm-builder/releases/download/video-reverse-v1.10.6/VIDEO_REVERSE_LICENSE_ADDENDUM.md) are publicly available. The MIT license for the application does **not** relicense the bundled GPL runtime. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
+## v1.2.4
+
+On a phone, heading navigation skips the hidden drop instruction. Use the **Load a video** group to choose or record a video. [Release notes](docs/release/V124_RELEASE_NOTES.md)
+
 ## v1.2.3
 
 If WebKit interrupts audio encoding in the offline edition, the app can retry just the audio while keeping the finished video. [Release notes](docs/release/V123_RELEASE_NOTES.md)
