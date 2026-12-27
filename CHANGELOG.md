@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.2.3]
+
+- The offline edition can now recover from an early WebKit interruption while creating the audio. It keeps the verified video and retries only the audio. Each export still has one automatic retry in total.
+- 保存版で音声の作成が途中で止まることがありました。該当するエラーが起きると、作成済みの映像を残し、音声だけをやり直します。自動でやり直す回数は、映像と音声を合わせて書き出し1回につき1回までです。
+
 ## [1.2.2]
 
 - When WebKit interrupts a short ST video export with a null reference error, retry the affected segment once. Preserve the completed segments and keep Cancel available.

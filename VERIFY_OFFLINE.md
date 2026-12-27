@@ -1,4 +1,4 @@
-# Reverse Clip v1.2.2: offline and standalone verification
+# Reverse Clip v1.2.3: offline and standalone verification
 
 Use the **single-thread (ST)** build for direct `file://` access. The **multi-thread (MT)** build needs an isolated web host. Check **? → About this app** for the version, ST/MT mode and UTC build timestamp. The [published downloads](https://github.com/ttomohisa/htmlapps-reverse-clip/releases/latest) may differ from a source checkout.
 
@@ -19,7 +19,7 @@ node --test tests/feasibility/threading-distribution.test.mjs tests/feasibility/
 | MT | `index.mt.html` | `index.mt.self-extract.html` | `self-extract-manifest.mt.json` |
 
 - Verify that `reverse-clip.html` and `reverse-clip.mt.html` at the repository root match their readable builds byte for byte. Each gzip payload must restore the corresponding readable HTML exactly. The tests check the app version, threading mode, byte lengths and SHA-256 values for the readable file, gzip payload and wrapper.
-- In a release, the HTML filenames use `reverse-clip-v1.2.2` instead of `index`. The manifests keep the build filenames. Compare the SHA-256 hashes of the downloaded files with the matching entries in `SHA256SUMS.txt` from **the same release**, not a separate local build.
+- In a release, the HTML filenames use `reverse-clip-v1.2.3` instead of `index`. The manifests keep the build filenames. Compare the SHA-256 hashes of the downloaded files with the matching entries in `SHA256SUMS.txt` from **the same release**, not a separate local build.
 - To repeat a build with the same source timestamp, set `$env:SOURCE_DATE_EPOCH = git show -s --format=%ct HEAD` before building from a clean Git checkout. Use the same toolchain and checkout settings for both runs. Without that variable, local builds use the current UTC time.
 
 ## Direct offline ST check
@@ -37,7 +37,7 @@ node --test tests/feasibility/threading-distribution.test.mjs tests/feasibility/
 
 ## Editing, cancellation and recovery
 
-Open an ST download, select a short MP4 with AAC, enable reverse audio, export, play the result, and save it. Repeat after changing the input. If a segment restarts, Cancel must still work. A failed second attempt must leave Save disabled for the incomplete video.
+Open an ST download, select a short MP4 with AAC, enable reverse audio, export, play the result, and save it. Repeat after changing the input. If audio encoding restarts, verify that the finished video is kept, Cancel still works, and the saved MP4 contains reversed AAC audio. Only one automatic restart is available per export across video and audio. A second failure must leave Save disabled for the incomplete result.
 
 Repeat with a short H.264 MP4 containing AAC, using both ST files offline and both MT files on an isolated host.
 

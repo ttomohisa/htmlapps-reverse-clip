@@ -160,16 +160,16 @@ function segmentHarness({variant='single-thread',failures=[],duration=15,invalid
   const start=html.indexOf('let segmentRetried=false;');
   const stop=html.indexOf('async function encodeVideo()',start);
   assert.ok(start>=0&&stop>start,'Missing bounded segment recovery');
-  const calls=[],status={textContent:''};
+  const calls=[],status={textContent:''},pending=[...failures];
   let ms=0,current=true;
-  const run=runInNewContext(html.slice(start,stop)+'\nrunVideoSegment',{
+  const run=runInNewContext(html.slice(start,stop)+'\nrunEncodedSegment',{
     RUNTIME_VARIANT:variant,performance:{now:()=>ms},isCurrentJob:()=>current,
     $:id=>{assert.equal(id,'#reverseStatus');return status;},translate:key=>key,
     runFromSource:async command=>{
       calls.push(command);
       ms+=duration;
       if(invalidate)current=false;
-      const fault=failures.shift();
+      const fault=pending.shift();
       if(fault)throw fault;
       return command;
     }
@@ -188,9 +188,34 @@ test('retries just the failed ST segment once without repeating earlier work',as
   await assert.rejects(env.run(c),/null reference/);
   assert.deepEqual(env.calls,[a,b,b,c]);
   assert.equal(env.calls[1],env.calls[2]);
-  assert.equal((html.match(/await runVideoSegment\(/g)||[]).length,1);
-  assert.ok(html.includes('const part=await runVideoSegment('));
-  assert.ok(html.includes('const encoded=await runFromSource('));
+  assert.equal((html.match(/await runEncodedSegment\(/g)||[]).length,2);
+  assert.ok(html.includes('const part=await runEncodedSegment('));
+});
+test('one early ST audio interruption repeats only the requested audio with its own status',async()=>{
+  const env=segmentHarness({failures:[null,segmentTrap(),null]});
+  const video={index:0},audio={args:['--audio-segment','--direction','reverse']};
+  assert.equal(await env.run(video),video);
+  assert.equal(await env.run(audio,'reverseAudioRetry'),audio);
+  assert.equal(env.status.textContent,'reverseAudioRetry');
+  assert.deepEqual(env.calls,[video,audio,audio]);
+  assert.equal(env.calls[1],env.calls[2]);
+});
+test('video and audio share a single automatic restart for the export',async()=>{
+  const env=segmentHarness({failures:[segmentTrap(),null,segmentTrap()]});
+  assert.equal(await env.run('video'),'video');
+  await assert.rejects(env.run('audio','reverseAudioRetry'),/null reference/);
+  assert.deepEqual(env.calls,['video','video','audio']);
+});
+test('a failed audio retry propagates the failure instead of returning a silent substitute',async()=>{
+  const env=segmentHarness({failures:[segmentTrap(),segmentTrap()]});
+  await assert.rejects(env.run('audio','reverseAudioRetry'),/null reference/);
+  assert.deepEqual(env.calls,['audio','audio']);
+});
+test('only segment encoding uses the bounded retry, never joining or track verification',()=>{
+  assert.ok(html.includes('const encoded=await runEncodedSegment('));
+  assert.match(html,/onProgress:p=>setJobProgress\(videoStages,p,'audioEncoding',\{\}\)\s+\}\),'reverseAudioRetry'\)/);
+  assert.ok(html.includes('const mixed=await runner.run('));
+  assert.ok(html.includes('const track=await inspectAudioTrack('));
 });
 test('a repeated trap fails, without publishing an incomplete MP4',async()=>{
   const env=segmentHarness({failures:[segmentTrap(),segmentTrap()]});
@@ -211,4 +236,8 @@ for(const [name,options]of[
   await assert.rejects(env.run('segment'));
   assert.equal(env.status.textContent,'');
   assert.equal(env.calls.length,1);
+  const audio=segmentHarness({failures:[segmentTrap()],...options});
+  await assert.rejects(audio.run('audio','reverseAudioRetry'));
+  assert.equal(audio.status.textContent,'');
+  assert.equal(audio.calls.length,1);
 });

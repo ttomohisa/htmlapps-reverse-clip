@@ -993,7 +993,7 @@
         <h3 data-i18n="helpNotesTitle">制限と注意</h3>
         <ul>
           <li data-i18n="helpNoteTemplate">初期設定は15fps・音声なし。区間は0.5〜10秒（5秒超は試験対応）。1080pと30fpsは5秒までで、30fpsは長辺720px以下の設定で使えます。</li>
-          <li data-i18n="helpNoteDuringConversion">作成中に動画や設定を変えるには、先に「処理を中止」を押してください。ST版では処理が一時的に止まると、その区間だけを一度やり直す場合があります。</li>
+          <li data-i18n="helpNoteDuringConversion">作成中に動画や設定を変えるには、先に「処理を中止」を押してください。ST版では、映像や音声の作成が途中で止まると、その処理だけを一度やり直す場合があります。</li>
           <li data-i18n="helpNoteReplace">再読み込みで編集内容や未保存のMP4は消えます。動画を替える前に保存してください。</li>
           <li data-i18n="helpNoteStorage">MOVやHEVCはブラウザーによって再生できません。</li>
           <li data-i18n="helpNoteBrowser">Androidで読み込めないときは「ファイルから選択」をお試しください。直接読めない動画は64 MiB以下に限り、端末のメモリに一時コピーして再試行します。</li>
@@ -1238,7 +1238,7 @@ SOFTWARE.</pre>
     "flowReplaceMessage": "まだダウンロードしていない結果があります。別の動画を読み込むと、このMP4は使えなくなります。",
     "flowReplaceConfirm": "動画を入れ替える",
     "helpNoteReplace": "再読み込みで編集内容や未保存のMP4は消えます。動画を替える前に保存してください。",
-    "helpNoteDuringConversion": "作成中に動画や設定を変えるには、先に「処理を中止」を押してください。ST版では処理が一時的に止まると、その区間だけを一度やり直す場合があります。",
+    "helpNoteDuringConversion": "作成中に動画や設定を変えるには、先に「処理を中止」を押してください。ST版では、映像や音声の作成が途中で止まると、その処理だけを一度やり直す場合があります。",
     "flowOutputDimensions": "出力：{width} × {height}px・{fps}fps",
     "workspaceTitle": "動画を読み込む",
     "workspaceBody": "ブラウザー内でプレビューして短い範囲を選びます。",
@@ -1358,6 +1358,7 @@ SOFTWARE.</pre>
     "reverseSourcePreparing": "動画を端末内で準備中です…",
     "reverseSourceUnreadable": "選択した動画を読み込めません。写真・クラウド上の動画を端末に保存してから選び直してください。",
     "reverseSegmentRetry": "映像の一部をもう一度作成しています…",
+    "reverseAudioRetry": "音声だけをもう一度作成しています…",
     "reverseMemoryRetry": "直接読み込めなかったため、端末内の一時コピーで再試行しています…",
     "reverseMemoryLimit": "この動画は大きいため、読み込み方法を切り替えられません。64MiB以下の動画を端末に保存して選び直してください。",
     "rangePlan": "完成動画の長さ：{duration}秒",
@@ -1442,7 +1443,7 @@ SOFTWARE.</pre>
     "flowReplaceMessage": "This MP4 has not been downloaded yet. Loading another video will discard the result.",
     "flowReplaceConfirm": "Replace video",
     "helpNoteReplace": "Save before reloading or switching videos. Reloading clears your edits and unsaved MP4.",
-    "helpNoteDuringConversion": "To change the video or settings during export, use “Cancel conversion” first. The ST edition may retry one interrupted section of video once.",
+    "helpNoteDuringConversion": "To change the video or settings during export, use “Cancel conversion” first. If video or audio processing stops unexpectedly, the ST edition may retry that step once.",
     "flowOutputDimensions": "Output: {width} × {height}px · {fps}fps",
     "workspaceTitle": "Load a video",
     "workspaceBody": "Preview locally and select a short section.",
@@ -1562,6 +1563,7 @@ SOFTWARE.</pre>
     "reverseSourcePreparing": "Preparing a local copy of the selected video…",
     "reverseSourceUnreadable": "Could not read the selected video. Save it locally on your device, then select it again instead of selecting it directly from a cloud or photo provider.",
     "reverseSegmentRetry": "Retrying this part of the video…",
+    "reverseAudioRetry": "Retrying the audio only…",
     "reverseMemoryRetry": "Direct reading failed. Retrying with a temporary local copy…",
     "reverseMemoryLimit": "This file is too large for safe in-memory fallback. Save a local video under 64 MiB and select it again.",
     "rangePlan": "Output length: {duration}s",
@@ -3021,11 +3023,10 @@ SOFTWARE.</pre>
               return runWithInput(copy,true);
             }
           }
-          // Each runner.run creates a new Worker. On a valid local MP4 the ST
-          // runtime once trapped while encoding a segment. Retry only that
-          // segment, at most once per export, preserving validated chunks.
+          // Each run starts a fresh Worker. Video and optional AAC encoding
+          // share one retry per export. Keep any validated video in place.
           let segmentRetried=false;
-          async function runVideoSegment(command){
+          async function runEncodedSegment(command,retryStatus='reverseSegmentRetry'){
             const began=performance.now();
             try{
               return await runFromSource(command);
@@ -3037,7 +3038,7 @@ SOFTWARE.</pre>
                  performance.now()-began>10000||error?.name!=='RuntimeError'||
                  !/^access to a null reference(?:\s*\(|$)/i.test(firstLine))throw error;
               segmentRetried=true;
-              $('#reverseStatus').textContent=translate('reverseSegmentRetry');
+              $('#reverseStatus').textContent=translate(retryStatus);
               return runFromSource(command);
             }
           }
@@ -3053,7 +3054,7 @@ SOFTWARE.</pre>
                 (chunk.direction==='forward'?'pingpongForwardChunk':'pingpongReturnChunk'):'reverseChunk';
               const progress=p=>setJobProgress(i,p,partKey,{current:i+1,total:count});
               progress(0);
-              const part=await runVideoSegment(inputPath=>({
+              const part=await runEncodedSegment(inputPath=>({
                 outputs:['/reverse.mp4'],
                 args:['--input',inputPath,'--output','/reverse.mp4',
                   '--start-time',String(chunk.start),'--duration',String(chunk.duration),
@@ -3108,7 +3109,7 @@ SOFTWARE.</pre>
             if(!sound){
               currentStage='audio-encode';
               setJobProgress(videoStages,0,'audioEncoding',{});
-              const encoded=await runFromSource(inputPath=>({
+              const encoded=await runEncodedSegment(inputPath=>({
                 outputs:['/sound.mp4'],
                 args:['--audio-segment','--input',inputPath,'--output','/sound.mp4',
                   '--start-time',String(plan.selectedStart),
@@ -3117,7 +3118,7 @@ SOFTWARE.</pre>
                   ...(mode==='pingpong'?['--fps',String(OUTPUT_FPS),
                                         '--frames',String(plan.sourceFrames)]:[])],
                 onProgress:p=>setJobProgress(videoStages,p,'audioEncoding',{})
-              }));
+              }),'reverseAudioRetry');
               if(!isCurrentJob())return;
               if(encoded.exitCode!==0)throw new Error('AAC encoding failed.');
               sound=mp4Blob(encoded.files?.[0]?.data);
