@@ -1,5 +1,9 @@
 # Reverse Clip / 動画逆再生 — APP_SPEC.md
 
+## v1.2.5 — selection group
+
+- After loading a video, expose the trim controls as one group labelled by the visible title, “選択区間” or “Selection”. Keep both sliders individually named and keyboard operable. Update the group name when the user switches languages.
+
 ## v1.2.4 — headings for video selection
 
 - Show or hide each picker heading together with its text. In both languages the initial narrow or short touch layout omits the desktop drop instruction and its heading. Keep the picker group named and the file and camera actions available.

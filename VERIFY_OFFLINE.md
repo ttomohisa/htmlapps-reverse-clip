@@ -1,4 +1,4 @@
-# Reverse Clip v1.2.4: offline and standalone verification
+# Reverse Clip v1.2.5: offline and standalone verification
 
 Use the **single-thread (ST)** build for direct `file://` access. The **multi-thread (MT)** build needs an isolated web host. Check **? → About this app** for the version, ST/MT mode and UTC build timestamp. The [published downloads](https://github.com/ttomohisa/htmlapps-reverse-clip/releases/latest) may differ from a source checkout.
 
@@ -19,10 +19,12 @@ node --test tests/feasibility/threading-distribution.test.mjs tests/feasibility/
 | MT | `index.mt.html` | `index.mt.self-extract.html` | `self-extract-manifest.mt.json` |
 
 - Verify that `reverse-clip.html` and `reverse-clip.mt.html` at the repository root match their readable builds byte for byte. Each gzip payload must restore the corresponding readable HTML exactly. The tests check the app version, threading mode, byte lengths and SHA-256 values for the readable file, gzip payload and wrapper.
-- In a release, the HTML filenames use `reverse-clip-v1.2.4` instead of `index`. The manifests keep the build filenames. Compare the SHA-256 hashes of the downloaded files with the matching entries in `SHA256SUMS.txt` from **the same release**, not a separate local build.
+- In a release, the HTML filenames use `reverse-clip-v1.2.5` instead of `index`. The manifests keep the build filenames. Compare the SHA-256 hashes of the downloaded files with the matching entries in `SHA256SUMS.txt` from **the same release**, not a separate local build.
 - To repeat a build with the same source timestamp, set `$env:SOURCE_DATE_EPOCH = git show -s --format=%ct HEAD` before building from a clean Git checkout. Use the same toolchain and checkout settings for both runs. Without that variable, local builds use the current UTC time.
 
 ## Direct offline ST check
+
+After loading a clip, inspect the accessibility tree. Both sliders should be in the “Selection” group (“選択区間” in Japanese). Switch languages, then check that the group name changes and each slider still responds to the arrow keys.
 
 Check the picker in Japanese and English. At 767px and below or in short touch landscape, the initial list of headings should skip the desktop drop instruction. The picker group must still have a name. At 1360px, check that “Drop a video here” changes to “Change video” after selection.
 
