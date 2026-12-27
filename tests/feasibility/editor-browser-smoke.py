@@ -257,11 +257,16 @@ def main():
      page.locator('#timelineZoomButton').click()
      page.wait_for_function("() => document.querySelector('#trimPreviewNotice').textContent.includes('サムネイル')")
      assert page.locator('#timelineFilmstrip img').count()==0,'stale thumbnails must be cleared on zoom failure'
-     # Transient status and empty-strip text update without rerendering the video.
+     # The selection group and thumbnail status follow language changes in place.
+     selection = page.get_by_role('group', name='選択区間', exact=True)
+     assert selection.get_by_role('slider', name='開始ハンドル', exact=True).count() == 1
+     assert selection.get_by_role('slider', name='終了ハンドル', exact=True).count() == 1
      page.locator('#languageButton').click()
+     assert page.get_by_role('group', name='Selection', exact=True).get_by_role('slider').count() == 2
      assert 'Thumbnails unavailable' in page.locator('#trimPreviewNotice').inner_text()
      assert page.locator('#timelineFilmstrip').get_attribute('data-placeholder')=='No thumbnails'
      page.locator('#languageButton').click()
+     assert selection.get_by_role('slider').count() == 2
      assert 'サムネイル' in page.locator('#trimPreviewNotice').inner_text()
      assert page.locator('#rangeStart').is_enabled()
      page.evaluate('() => {HTMLMediaElement.prototype.load=window.originalMediaLoad;}')

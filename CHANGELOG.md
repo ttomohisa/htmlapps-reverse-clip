@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.2.5]
+
+- The accessibility tree now groups both trim handles and their controls under “Selection” in English and “選択区間” in Japanese. The name follows the current language.
+
 ## [1.2.4]
 
 - On narrow screens and short touch displays, heading navigation now skips the hidden desktop drop instruction. The video picker keeps its accessible name.
