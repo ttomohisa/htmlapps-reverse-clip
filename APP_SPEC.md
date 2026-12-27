@@ -1,5 +1,11 @@
 # Reverse Clip / 動画逆再生 — APP_SPEC.md
 
+## v1.2.3 — recovering an interrupted ST audio encode
+
+- Extend the v1.2.2 recovery rule to the optional AAC encoding step. Use the existing single retry per export for either one video segment or audio encoding. Retry only a current job within ten seconds of the affected step starting, for a RuntimeError whose first message line matches the observed null reference error.
+- Keep the verified video and the requested audio direction and time range. Show the audio retry in the selected language. Keep cancellation available. A cancelled or replaced job cannot retry. Leave the MT runtime, input handling, track checks and joining unchanged.
+- Verify the MP4 and requested AAC track before enabling Save. An audio failure must never turn a request with sound into a silent download.
+
 ## v1.2.2 — recovering an interrupted ST video segment
 
 - For ST video encoding, retry the affected segment once per export if its Worker reports a `RuntimeError` for access to a null reference in the first ten seconds of that segment. Display the retry status in the active language and preserve the completed chunks, current settings and cancellation.
