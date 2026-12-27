@@ -203,6 +203,9 @@ def check_source_keyboard(page, source):
     }""")
     page.locator('#sourceInput').set_input_files(source)
     page.wait_for_function("() => document.activeElement.id === 'sourcePreviewHeading'")
+    picker = page.locator('#dropZone').get_by_role('heading', level=3)
+    expected_action = '動画を変更' if page.locator('html').get_attribute('lang') == 'ja' else 'Change video'
+    assert picker.all_inner_texts() == [expected_action]
     for expected in ('captureButton', 'pickButton'):
         page.keyboard.press('Shift+Tab')
         geometry = page.evaluate("""async () => {

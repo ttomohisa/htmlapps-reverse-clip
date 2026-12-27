@@ -25,6 +25,11 @@ async function checkPicker(page, {width, height, touch = false, language}) {
   for (const selector of ['.rc-import-title', '.rc-import-icon']) {
     assert.equal(await page.locator(selector).isVisible(), !hasFallback, selector);
   }
+  const pickerHeadings = page.locator('#dropZone').getByRole('heading', {level:3});
+  assert.deepEqual(await pickerHeadings.allInnerTexts(),
+    hasFallback ? [] : [language === 'ja' ? '動画をここにドロップ' : 'Drop a video here']);
+  assert.equal(await page.locator('#dropZone').getAttribute('aria-label'),
+    language === 'ja' ? '動画を読み込む' : 'Load a video');
   const [pick, record] = await page.locator('#pickButton, #captureButton').evaluateAll(
     buttons => buttons.map(b => b.getBoundingClientRect().toJSON()));
   assert.ok(Math.abs(pick.width - record.width) <= 1 && Math.abs(pick.height - record.height) <= 1);

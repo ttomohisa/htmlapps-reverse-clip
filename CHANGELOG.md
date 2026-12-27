@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.2.4]
+
+- On narrow screens and short touch displays, heading navigation now skips the hidden desktop drop instruction. The video picker keeps its accessible name.
+- スマホなどで動画を選ぶとき、見出しをたどると空の項目に移ってしまう問題を修正しました。「動画を読み込む」の操作グループから動画を選べます。
+
 ## [1.2.3]
 
 - The offline edition can now recover from an early WebKit interruption while creating the audio. It keeps the verified video and retries only the audio. Each export still has one automatic retry in total.
