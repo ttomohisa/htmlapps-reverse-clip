@@ -6,13 +6,16 @@ const read=p=>readFileSync(new URL('../../'+p,import.meta.url),'utf8');
 const config=JSON.parse(read('app.config.json'));
 const lock=JSON.parse(read('reverse-runtime.lock.json'));
 const rc=read('docs/release/RC_CHECKLIST.md');
+const latestRelease='https://github.com/'+config.repository.owner+'/'+config.repository.name+'/releases/latest';
 test('current release has product-facing descriptions and preserves archived RC evidence',()=>{
   assert.equal(config.version,read('CHANGELOG.md').match(/^## \[(\d+\.\d+\.\d+)\]/m)?.[1]);
   assert.match(config.description,/forward-and-back MP4.*browser/);
   assert.match(config.descriptionJa,/動画はブラウザ内で処理します/);
   assert.doesNotMatch(config.description,/G2|G3|RC PREPARATION|not released/);
   assert.doesNotMatch(config.descriptionJa,/G2|G3|Draft|未合格/);
-  assert.match(rc,/v0\.9\.0 merged to main, app NOT RELEASED/);
+  assert.match(rc,/^# .*v0\.9\.0.*archived/i);
+  assert.ok(rc.includes('('+latestRelease+')'));
+  assert.ok(rc.includes('(RC_SCREENSHOT_ASSET_MANIFEST.v090.json)'));
   assert.match(rc,/Gate G3 NOT PASSED/);
   assert.match(read('docs/release/RELEASE_NOTES_DRAFT.md'),/NOT FOR PUBLICATION/);
   assert.match(read('CHANGELOG.md'),/\[0\.9\.0\].*not released/);
@@ -34,6 +37,7 @@ test('all 14 specified acceptance IDs are present with explicit blockers',()=>{
 test('Builder source, notices and release download guidance remain discoverable',()=>{
   assert.equal(lock.kind,'github-release-st-mt');
   assert.equal(lock.status,'release-approved');
+  assert.doesNotMatch(lock.notes,/\b(?:RC|G2|G3)\b/i,'Keep app acceptance decisions out of the runtime lock');
   assert.equal(lock.builderVersion,'1.10.6');
   const notices=read('THIRD_PARTY_NOTICES.md');
   assert.ok(notices.includes(lock.builderCommit),'Third-party notices must match the compiled Builder commit');
@@ -50,8 +54,11 @@ test('Builder source, notices and release download guidance remain discoverable'
   assert.equal(lock.correspondingSourceSha256,'9ceb47a5f46fb3484f8b1f6a8fa37e6d0dc4144aa09d78939ac9d23e8ab5ce92');
   assert.equal(lock.supplementalNoticeSha256,'e011d66e3451dbf5ffa5f67f26636749664a69d285a3cfc665a71e36635e15f3');
   const tag = 'v'+config.version;
-  for (const file of ['README.md','README.ja.md'])
-    assert.ok(read(file).includes('## '+tag),file);
+  for (const file of ['README.md','README.ja.md']) {
+    const readme=read(file);
+    assert.ok(readme.includes('## '+tag),file);
+    assert.ok(readme.includes('('+latestRelease+')'),file);
+  }
   assert.ok(read('README-FIRST.txt').startsWith('Reverse Clip '+tag));
   assert.ok(read('VERIFY_OFFLINE.md').startsWith('# Reverse Clip '+tag));
   assert.ok(read('APP_SPEC.md').includes('## '+tag));

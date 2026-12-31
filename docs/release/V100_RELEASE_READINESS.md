@@ -1,6 +1,8 @@
-# Reverse Clip — v1.0.0 release readiness
+# Reverse Clip — v1.0.0 release readiness (archive)
 
-**As of 2026-10-19:** Reverse Clip v0.9.0 RC is integrated into `main` (merge `70cc23bf526f38f416b465943b031f4cb167bb7c`). The app has **no v0.9.0/v1.0.0 GitHub Release**, and **G3 is not yet accepted**. The dedicated Builder [`video-reverse-v1.10.6`](https://github.com/ttomohisa/htmlapps-ffmpeg-wasm-builder/releases/tag/video-reverse-v1.10.6) dependency and its matching GPL source are already public.
+Reverse Clip [v1.0.0](https://github.com/ttomohisa/htmlapps-reverse-clip/releases/tag/v1.0.0) was published on 2026-10-19. The checklist below records the review before publication. See the [latest release](https://github.com/ttomohisa/htmlapps-reverse-clip/releases/latest) for current downloads.
+
+At the start of the review, Reverse Clip v0.9.0 RC had reached `main` (merge `70cc23bf526f38f416b465943b031f4cb167bb7c`). The first app release and G3 acceptance were still pending. The dedicated Builder [`video-reverse-v1.10.6`](https://github.com/ttomohisa/htmlapps-ffmpeg-wasm-builder/releases/tag/video-reverse-v1.10.6) dependency and its matching GPL source were already public.
 
 **Ordering:** finish v1.0.0 and its app distribution **before touching the Browser Kitty main repository**. This file does not authorize a v1.0.0 tag or app Release. The owner performs merges.
 
@@ -29,7 +31,7 @@ The original broader G2 matrix (iPhone/full-HD stress) stays NOT PASSED as a his
 | Last v0.9 PR Preview | [CI #39182186687](https://github.com/ttomohisa/htmlapps-reverse-clip/actions/runs/39182186687) |
 | Merged `main` ST/MT Pages build + deployment | [CI #39182815120](https://github.com/ttomohisa/htmlapps-reverse-clip/actions/runs/39182815120) |
 | Android ST and separate MT basic 4-action tests | Owner-reported PASS 2026-10-17, see [RC checklist](RC_CHECKLIST.md); not independent hardware logs |
-| JA/EN desktop and mobile-viewport screenshots | Existing PNGs and SHA-256 asset manifest, [RC screenshot evidence](RC_SCREENSHOT_ASSET_MANIFEST.json) |
+| JA/EN desktop and mobile-viewport screenshots | Existing PNGs and SHA-256 asset manifest, [RC screenshot evidence](RC_SCREENSHOT_ASSET_MANIFEST.v090.json) |
 
 ## Only remaining release actions
 

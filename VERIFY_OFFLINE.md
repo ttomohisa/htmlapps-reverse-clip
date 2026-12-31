@@ -36,7 +36,8 @@ Check the picker in Japanese and English. At 767px and below or in short touch l
 
 - Serve each MT HTML over HTTPS or localhost with `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`. Confirm `crossOriginIsolated === true` and `typeof SharedArrayBuffer === 'function'`. Repeat the MP4 check. Without isolation, the app must explain why conversion is unavailable, not silently switch to ST.
 - On a PR preview, open both MT files and check the final response after redirects. The extensionless paths `/index.mt` and `/index.mt.self-extract` also need isolation headers. The ST root must stay unisolated.
-- The staged Pages root (`pages-dist/index.html`) and raw MT file (`pages-dist/index.mt.html`) must match the readable ST and MT builds. Only `pages-dist/mt/index.html` includes the same-origin isolation helper and may reload once to install it. The raw MT file is for hosts that provide isolation headers.
+- The staged Pages root (`pages-dist/index.html`) and raw MT file (`pages-dist/index.mt.html`) must match the readable ST and MT builds. Only `pages-dist/mt/index.html` includes the same-origin isolation helper and may reload automatically on first visit. If the isolation notice remains, reload `/mt/` once before selecting a video.
+- The raw MT file is for hosts that provide isolation headers. On Pages, `/index.mt.html` must show the notice and keep both draft and final conversion disabled.
 - After the page and any isolation helper load, verify that no video data leaves the browser and no remote codec, analytics or CDN request occurs.
 
 ## Editing, cancellation and recovery
@@ -58,6 +59,13 @@ Use the [browser test setup](tests/feasibility/README.md). These scripts use syn
 - `file-standalone-browser-smoke.py`: direct `file://` navigation to both ST files, a 2s input at 10fps, a 1s reverse export and no HTTP(S) requests.
 - `browser-video-smoke.py`: readable ST and isolated MT over localhost. The source is **15s at 10fps (150 frames)**. At **15fps**, the 0–10s selection yields **150 output frames**, 0–5s yields **75**, and 0.1–9.87s yields **146** after frame-grid snapping. Verify frame order across chunks, repeated exports, cancellation and saved files.
 - `editor-browser-smoke.py` and `audio-browser-smoke.py`: timeline editing, draft export, restoration, audio direction and reuse. See also `pages-browser-smoke.py` for the Pages isolation path.
+
+Run the [published Pages check](tests/verify-published-pages.py) from the repository root with the same browser test setup. It checks the deployed version independently of your local build.
+
+```powershell
+$env:PAGES_URL = 'https://ttomohisa.github.io/htmlapps-reverse-clip/'
+python tests/verify-published-pages.py
+```
 
 ## Physical-device checks
 

@@ -51,6 +51,9 @@ def main():
             errors = []
             external = []
             context.on("page", lambda p: p.on("pageerror", lambda e: errors.append(str(e))))
+            context.on("request", lambda r: external.append(r.url)
+                       if r.url.startswith(("https://", "http://")) and
+                       urlparse(r.url).netloc != u.netloc else None)
             try:
                 root = context.new_page()
                 response = root.goto(base + "/", wait_until="domcontentloaded", timeout=45000)
@@ -61,9 +64,6 @@ def main():
 
                 mt = context.new_page()
                 mt.set_viewport_size({"width": 390, "height": 844})
-                mt.on("request", lambda r: external.append(r.url)
-                      if r.url.startswith(("https://", "http://")) and
-                      urlparse(r.url).netloc != u.netloc else None)
                 try:
                     response = mt.goto(base + "/mt/", wait_until="domcontentloaded", timeout=45000)
                     assert response and response.status == 200
@@ -74,6 +74,7 @@ def main():
                 while time.monotonic() < deadline and not mt_is_ready(mt):
                     mt.wait_for_timeout(450)
                 if not mt_is_ready(mt):
+                    print("[INFO] Reloading /mt/ once after first-visit setup", flush=True)
                     mt.reload(wait_until="domcontentloaded", timeout=30000)
                     deadline = time.monotonic() + 20
                     while time.monotonic() < deadline and not mt_is_ready(mt):
@@ -85,8 +86,8 @@ def main():
                 assert mt.locator("#flowEditButton").is_disabled()
                 assert mt.locator("#flowResultButton").is_disabled()
                 assert not mt.evaluate("document.documentElement.scrollWidth > innerWidth")
-                assert not mt.locator("#diagnosticsDetails").evaluate("el => el.open")
-                assert not mt.locator("#developmentDetails").evaluate("el => el.open")
+                assert mt.locator("#diagnosticsDetails, #developmentDetails").count() == 0
+                assert mt.locator("#mtBrowserNotice").evaluate("el => el.hidden")
 
                 mt.locator("#sourceInput").set_input_files(str(source))
                 mt.locator("#reversePanel").wait_for(state="visible", timeout=30000)
@@ -97,7 +98,7 @@ def main():
                 mt.locator("#rangeEnd").fill("1")
                 mt.locator("#rangeEnd").dispatch_event("change")
                 mt.locator("#qualityInput").select_option("360")
-                mt.locator("#modeInput").select_option("reverse")
+                mt.locator("#modeReverseButton").click()
                 assert mt.locator("#reverseButton").is_enabled(), mt.locator("#rangeNotice").inner_text()
                 mt.locator("#reverseButton").click()
                 mt.wait_for_function("""() =>
@@ -138,7 +139,7 @@ def main():
                 assert mt.locator("#rcWorkflow").get_attribute("data-flow-step") == "edit"
                 assert mt.locator("#flowResultButton").is_disabled()
                 mt.locator("#qualityInput").select_option("360")
-                mt.locator("#modeInput").select_option("pingpong")
+                mt.locator("#modePingpongButton").click()
                 mt.locator("#rangeStart").fill("0")
                 mt.locator("#rangeStart").dispatch_event("change")
                 mt.locator("#rangeEnd").fill("2")
@@ -230,6 +231,20 @@ def main():
                 print("[PASS] Published mobile Video/Edit/Result and download feedback", flush=True)
                 root.reload(wait_until="domcontentloaded", timeout=30000)
                 assert root.evaluate("globalThis.crossOriginIsolated") is False, "MT worker isolation leaked to ST root"
+
+                # The raw MT download sits outside the /mt/ worker scope on Pages.
+                raw = context.new_page()
+                response = raw.goto(base + "/index.mt.html", wait_until="domcontentloaded", timeout=30000)
+                assert response and response.status == 200
+                assert raw.evaluate("globalThis.crossOriginIsolated") is False
+                assert "MT" in raw.locator("#runtimeModeLabel").text_content()
+                assert raw.locator("#mtBrowserNotice").is_visible()
+                raw.locator("#sourceInput").set_input_files(str(source))
+                raw.locator("#reversePanel").wait_for(state="visible", timeout=30000)
+                assert raw.locator("#reverseButton").is_disabled()
+                assert raw.locator("#draftButton").is_disabled()
+                assert not external and not errors, (external, errors)
+                print("[PASS] Raw MT explains missing isolation and blocks conversion", flush=True)
             finally:
                 context.close()
                 browser.close()
