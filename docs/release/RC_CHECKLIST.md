@@ -1,15 +1,20 @@
-# Reverse Clip v0.9.0 — RCチェックリスト / Release Candidate acceptance
+# Reverse Clip v0.9.0 — RCチェックリスト（履歴） / Archived RC checklist
 
-**Current status 2026-10-19: v0.9.0 merged to main, app NOT RELEASED. Gate G3 NOT PASSED.**
-PR #1, PR #2, PR #6 and Builder PR #16 have all been merged. The dedicated GPL Builder WASM/source Release is public. The RC is not an app GitHub Release. Earlier entries below are retained as dated historical evidence. The user requested **less excessive testing while keeping real safeguards**. Refer to [revised initial-release scope](REVISED_ACCEPTANCE_SCOPE.md) for the proposed P0/P1/P2 criteria. These revised criteria are a proposal applied to RC planning, **not** a retrospective PASS of the original G2 or authorization to publish.
+[最新の配布版 / Latest release](https://github.com/ttomohisa/htmlapps-reverse-clip/releases/latest) · [変更履歴 / Changelog](../../CHANGELOG.md) · [検証手順 / Verification](../../VERIFY_OFFLINE.md)
 
-References: [APP_SPEC.md A-01–A-14](../../APP_SPEC.md), [DEVELOPMENT_PLAN.md](../../DEVELOPMENT_PLAN.md), [historical G2 evidence](../feasibility/G2.md), [v0.8 compatibility matrix](../feasibility/V080_COMPATIBILITY_MATRIX.md), [2026-10-17 Android ST owner smoke](ANDROID_ST_RC_OWNER_SMOKE.md), [latest MT test deployment](MT_QA_BROWSER_EVIDENCE.md), [2026-10-17 Android MT owner smoke](ANDROID_MT_RC_OWNER_SMOKE.md).
+Reverse Clip [v1.2.5](https://github.com/ttomohisa/htmlapps-reverse-clip/releases/tag/v1.2.5) was published on 2026-12-27. Its [release notes](V125_RELEASE_NOTES.md) describe the tested scope. The decisions and open items below apply to the October 2026 release candidate only.
+
+## 2026-10-19 — v0.9.0 RC decision
+
+**Gate G3 NOT PASSED** at this checkpoint. PRs #1, #2, #6 and Builder PR #16 had merged. The Builder WASM and corresponding source were public. The app reached `main` without a v0.9.0 release. The [revised initial-release scope](REVISED_ACCEPTANCE_SCOPE.md) proposed P0/P1/P2 criteria and left the original G2 result unchanged.
+
+[APP_SPEC.md A-01–A-14](../../APP_SPEC.md) · [Development plan](../../DEVELOPMENT_PLAN.md) · [G2 evidence](../feasibility/G2.md) · [v0.8 compatibility matrix](../feasibility/V080_COMPATIBILITY_MATRIX.md) · [Android ST owner smoke](ANDROID_ST_RC_OWNER_SMOKE.md) · [MT test deployment](MT_QA_BROWSER_EVIDENCE.md) · [Android MT owner smoke](ANDROID_MT_RC_OWNER_SMOKE.md)
 
 ## 2026-10-19 — Builder dedicated FFmpeg WASM Release PUBLISHED; app RC integrated into main
 
 **Builder dependency release available:** [video-reverse-v1.10.6](https://github.com/ttomohisa/htmlapps-ffmpeg-wasm-builder/releases/tag/video-reverse-v1.10.6) with exact ST/MT original binary ZIPs, corresponding source, two BUILDINFO, SHA256SUMS and separately pinned GPL/x264 disclosure. [Builder public publishing CI #39179947875](https://github.com/ttomohisa/htmlapps-ffmpeg-wasm-builder/actions/runs/39179947875) **SUCCESS**, including unauthenticated public-download SHA-256 proof. The app's active `reverse-runtime.lock.json` is now `github-release-st-mt` / `release-approved`: this approves **only the published WASM dependency**, not Reverse Clip's own v0.9.0 release.
 
-**Current action:** App v0.9.0 was built from the public Release and ST/MT desktop Chrome, AAC, isolated MT and preview passed. The merged main Pages build/deploy also passed [CI #39182815120](https://github.com/ttomohisa/htmlapps-reverse-clip/actions/runs/39182815120). Prepare the focused [v1.0.0 acceptance](V100_RELEASE_READINESS.md) and app release artifacts. No new real-phone matrix, binary rebuild or additional licensing review requested. Historical October 17–18 notes below describe the *then*-unpublished state and are not the current dependency status.
+The v0.9.0 build used the public Builder release and passed desktop Chrome ST/MT, AAC, isolated MT and preview checks. The merged `main` Pages build and deployment also passed [CI #39182815120](https://github.com/ttomohisa/htmlapps-reverse-clip/actions/runs/39182815120). The next step was the [v1.0.0 release review](V100_RELEASE_READINESS.md) and preparation of the app downloads.
 
 ## 2026-10-19 — original Actions dependency expires; review-only build fallback verified (historical)
 
@@ -123,7 +128,7 @@ all results contained a visible video, heading and Save button).
 They are *synthetic local H.264 media in desktop Chrome viewports*,
 not a physical phone or browser-OS save screenshot.
 
-**Historical screenshot note:** the initial testsrc2/calibration images were not suitable for README use and were intentionally rejected. The later representative-motion screenshots from [CI #38944766865](https://github.com/ttomohisa/htmlapps-reverse-clip/actions/runs/38944766865) passed technical checks, were visually reviewed without buffering overlays, and their exact bytes were checked into `assets/` by [one-time checksum-verified import CI #38945924515](https://github.com/ttomohisa/htmlapps-reverse-clip/actions/runs/38945924515). Both READMEs now link the image assets. See [image digest manifest](RC_SCREENSHOT_ASSET_MANIFEST.json). **A-13 screenshots PASS but A-13 overall still PENDING permanent GPL source-complete distribution**; these Chrome viewport images are not Android physical proof.
+**Historical screenshot note:** the initial testsrc2/calibration images were not suitable for README use and were intentionally rejected. The later representative-motion screenshots from [CI #38944766865](https://github.com/ttomohisa/htmlapps-reverse-clip/actions/runs/38944766865) passed technical checks, were visually reviewed without buffering overlays, and their exact bytes were checked into `assets/` by [one-time checksum-verified import CI #38945924515](https://github.com/ttomohisa/htmlapps-reverse-clip/actions/runs/38945924515). Both READMEs linked those images at the time. See the [v0.9.0 image digest manifest](RC_SCREENSHOT_ASSET_MANIFEST.v090.json). **A-13 screenshots PASS but A-13 overall still PENDING permanent GPL source-complete distribution**. These images show Chrome viewports only.
 
 **Matching video-reverse 1.10.6 GPL review package:** independently
 downloaded Builder [review run #38617100332](https://github.com/ttomohisa/htmlapps-ffmpeg-wasm-builder/actions/runs/38617100332)

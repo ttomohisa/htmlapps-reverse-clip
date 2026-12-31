@@ -9,13 +9,15 @@
 
 Reverse a short video, or make it play forward and then backward (ping-pong), and save the result as an MP4. Everything runs in your browser without uploading the selected video. No account or installation is needed.
 
-This README describes the current source. The [published downloads](https://github.com/ttomohisa/htmlapps-reverse-clip/releases/latest) may have an earlier editor. See the [changelog](CHANGELOG.md) for differences.
+Download the standalone HTML from the [latest GitHub Release](https://github.com/ttomohisa/htmlapps-reverse-clip/releases/latest). To check a saved copy, open **? → About this app** and look up its version in the [changelog](CHANGELOG.md).
 
 ## Live demo
 
 ### [Open Reverse Clip on GitHub Pages](https://ttomohisa.github.io/htmlapps-reverse-clip/)
 
 The root page runs the **single-thread (ST)** version. An [isolated multi-thread (MT) page](https://ttomohisa.github.io/htmlapps-reverse-clip/mt/) is also available for supported browsers. The web page is downloaded normally, but the video you select is processed on your device.
+
+The MT page may reload automatically on your first visit. If the isolation message stays on screen, reload once **before choosing a video**. If the message persists, use the [standard ST page](https://ttomohisa.github.io/htmlapps-reverse-clip/).
 
 [![Reverse Clip timeline editor in desktop Chromium](assets/screenshot-en.png)](https://ttomohisa.github.io/htmlapps-reverse-clip/)
 
@@ -100,12 +102,13 @@ On other hosting services, MT requires equivalent isolation support. Do not serv
 
 To build from source on Windows, run `build-standalone.bat`. The first build downloads the pinned dependencies. The root files `reverse-clip.html` and `reverse-clip.mt.html` are exact copies of the readable ST and MT builds. Edit the source template, not the generated files.
 
-To build and validate from PowerShell:
+For the full Node test suite, put PowerShell 7 (`pwsh`), Node.js 24, FFmpeg with libx264 and `tar.exe` (included with current Windows versions) on your PATH. Run these commands in order from the repository root. The tests use the generated files in `dist/` and `pages-dist/`.
 
 ```powershell
 ./scripts/check-powershell-syntax.ps1
 ./scripts/check-repository.ps1
 ./scripts/prepare-pages.ps1
+node --test
 ```
 
 The build verifies FFmpeg WebAssembly files by SHA-256 before embedding them. See [offline and distribution checks](VERIFY_OFFLINE.md) for the ST/MT manifests, checksum verification and browser tests. See [APP_SPEC.md](APP_SPEC.md) for the full specification.
@@ -123,7 +126,7 @@ The build verifies FFmpeg WebAssembly files by SHA-256 before embedding them. Se
 - Output is **H.264 MP4 at 15fps by default**, with experimental 30fps under the limits above. Source frame rate is not preserved, and selection boundaries can be adjusted slightly to frame boundaries.
 - The ordinary recommended range is about **0.5–5 seconds**. Up to 10 seconds is experimental; the 1080p-class option is limited to 5 seconds. Processing time and memory use vary by device.
 - **Silent output is the default.** Optional reversed audio is available only when the source audio can be read and processed; multiple audio-track selection is not supported.
-- HEVC/H.265, HDR/10-bit color fidelity and iPhone Safari are **not guaranteed or claimed supported**.
+- HEVC/H.265 and HDR/10-bit color fidelity are **not guaranteed**. Release testing does not certify physical phones, Safari, OS sharing or prolonged high-resolution processing.
 - All variants require `DecompressionStream` to unpack the embedded video runtime. Use ST for direct `file://` access.
 - Saving is initiated through the browser. Check your Downloads location if the output does not appear.
 

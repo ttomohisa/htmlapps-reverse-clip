@@ -9,13 +9,15 @@
 
 動画の好きな区間を逆再生したり、通常再生から逆再生へ折り返す「往復再生」のMP4を作るアプリです。動画をサーバーへアップロードせず、ブラウザ内で処理します。登録・インストールは不要です。
 
-このREADMEはリポジトリ内のソースに合わせています。[配布版](https://github.com/ttomohisa/htmlapps-reverse-clip/releases/latest)との差分は[変更履歴](CHANGELOG.md)で確認できます。
+オフライン用のHTMLは[最新のGitHub Release](https://github.com/ttomohisa/htmlapps-reverse-clip/releases/latest)からダウンロードできます。手元のファイルのバージョンは「？」→「アプリ情報」で、各版の変更点は[変更履歴](CHANGELOG.md)で確認できます。
 
 ## デモ
 
 ### [GitHub PagesでReverse Clipを開く](https://ttomohisa.github.io/htmlapps-reverse-clip/)
 
 通常のページは**シングルスレッド版（ST）**です。対応ブラウザ向けに[マルチスレッド版（MT）](https://ttomohisa.github.io/htmlapps-reverse-clip/mt/)も公開しています。Webページの読み込みには通信が必要ですが、選択した動画の変換処理は端末内で行います。
+
+MT版を初めて開くと、ページが自動で再読み込みされることがあります。開き直すよう案内が出たままなら、**動画を選ぶ前に**一度再読み込みしてください。案内が消えない場合は[通常版（ST）](https://ttomohisa.github.io/htmlapps-reverse-clip/)をご利用ください。
 
 [![Reverse Clipの区間編集画面](assets/screenshot.png)](https://ttomohisa.github.io/htmlapps-reverse-clip/)
 
@@ -100,12 +102,13 @@
 
 Windowsでソースからビルドするには、`build-standalone.bat` を実行します。初回は依存ファイルの取得にネット接続が必要です。ルートの `reverse-clip.html` と `reverse-clip.mt.html` は、それぞれST版・MT版の通常HTMLのコピーです。変更する場合は生成物ではなく、`src/index.template.html` などを編集してください。
 
-PowerShellからのビルド・検証は次のコマンドで実行できます。
+Node.jsのテストをすべて実行するには、PowerShell 7（`pwsh`）、Node.js 24、libx264対応のFFmpeg、`tar.exe`（現行のWindowsに付属）をPATHから実行できるようにしてください。テストは `dist/` と `pages-dist/` の生成物を使うため、リポジトリのルートで次の順に実行します。
 
 ```powershell
 ./scripts/check-powershell-syntax.ps1
 ./scripts/check-repository.ps1
 ./scripts/prepare-pages.ps1
+node --test
 ```
 
 FFmpeg WASMのバイナリ・対応ソース・ライセンス補足文書はSHA-256で固定しています。ST版・MT版の配布情報、ハッシュの照合方法、ブラウザでの試験は[オフライン検証手順](VERIFY_OFFLINE.md)にまとめています。詳しい仕様は[製品仕様](APP_SPEC.md)を参照してください。
@@ -123,7 +126,7 @@ FFmpeg WASMのバイナリ・対応ソース・ライセンス補足文書はSHA
 - 出力は**H.264 MP4・既定15fps**です。30fpsは上記の条件で選べます。元動画のフレームレートは保持しません。フレーム境界へ合わせるため、指定時刻がわずかに調整されることがあります。
 - 通常利用では**0.5～5秒程度**の短い区間を想定しています。最大10秒の処理は試験的な対応で、1080p級は5秒までです。処理時間とメモリ使用量は端末によって異なります。
 - **既定は音声なし**です。音声の逆再生は対応トラックだけ利用でき、複数音声トラックの選択には対応していません。
-- HEVC/H.265、HDR・10-bitの色再現、iPhone Safariでの動作は**対応を保証していません**。
+- HEVC/H.265への対応やHDR・10-bitの色再現は**保証していません**。スマホ実機やSafariでの動作、OSの共有機能、高解像度での長時間処理も動作保証の対象外です。
 - どの版も、動画の変換にはブラウザの展開機能（`DecompressionStream`）が必要です。ローカルで直接開く場合はST版を使ってください。
 - MP4の保存はブラウザへ依頼する方式です。見当たらない場合は端末のダウンロード先を確認してください。
 

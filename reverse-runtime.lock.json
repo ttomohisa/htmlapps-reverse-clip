@@ -26,7 +26,7 @@
       "releaseArchiveSha256": "b577be491754ecfa96d0b86021184b82b2fc280f8881bd73cb5d52d83914d3bd"
     }
   },
-  "notes": "Verified immutable-profile public Builder Release published 2026-10-19 with identical original ST/MT binaries; corresponding source and GPL/x264 notice separately SHA-256-pinned. This lock approves only the FFmpeg WASM dependency. Reverse Clip app remains v0.9.0 Draft RC, G3 not yet accepted.",
+  "notes": "The public Builder release of 2026-10-19 preserves the original ST and MT binaries. The corresponding source and GPL/x264 addendum have separate SHA-256 pins. Release approval applies only to the FFmpeg WASM dependency.",
   "features": [
     "pingpong",
     "audio-mux"

@@ -1,6 +1,11 @@
-# Reverse Clip / 動画逆再生 — v0.1.0〜v1.0.0 開発計画
+# Reverse Clip / 動画逆再生 — v0.1.0〜v1.0.0 開発計画（履歴）
 
-> **Status (updated 2026-10-19):** v0.9.0 RC PREPARATION integrated into `main` after PR #6. The dedicated Builder FFmpeg GPL source Release is public and ST/MT real-browser CI passed. The app itself has no release/tag; G3 is still OPEN, historic G2 remains NOT PASSED, and Browser Kitty integration is deferred until after v1.0.0. **Historical note (2026-10-16):** v0.9.0 RC PREPARATION started after successful v0.8.0 real ST/MT compatibility regression tests. Gate G2 hardware and Gate G3 release acceptance remain OPEN; no merge, tag or release. The earlier Pages mobile UI candidate has an owner-reported Android basic UX PASS. The previously failing sparse-VFR input now **USER-REPORTED PASS on PC and Android** after Builder 1.10.6 and [Pages PR #4](https://github.com/ttomohisa/htmlapps-reverse-clip/pull/4). Real Chrome MT 10-second ×3 sparse tests PASS independently. Full G2 remains OPEN for general 720p/1080p real-camera coverage, memory/no-copy, audio listening, cancellation and permanent GPL source distribution. iPhone testing deferred.
+以下は[v1.0.0 の公開](https://github.com/ttomohisa/htmlapps-reverse-clip/releases/tag/v1.0.0)までの計画と当時の判定です。現在の配布物と対応範囲は[最新のリリース](https://github.com/ttomohisa/htmlapps-reverse-clip/releases/latest)と[日本語 README](README.ja.md)で確認できます。
+
+> **2026-10-19, before the first app release.** PR #6 had brought the v0.9.0 RC into `main`. The Builder FFmpeg release and corresponding GPL source were public, and ST/MT browser CI had passed. The app still awaited its first tag and G3 review. The original G2 remained NOT PASSED. Browser Kitty integration was deferred until after v1.0.0.
+>
+> **2026-10-16.** RC preparation followed successful v0.8.0 ST/MT compatibility tests. G2 and G3 were open. The owner reported a successful Android smoke test on the earlier Pages UI and confirmed that the sparse-VFR input worked on PC and Android after Builder 1.10.6 and [Pages PR #4](https://github.com/ttomohisa/htmlapps-reverse-clip/pull/4). Three 10-second sparse-VFR runs passed in Chrome MT. Outstanding G2 items included real-camera 720p/1080p coverage, memory and copying, listening tests, cancellation and permanent GPL source distribution. iPhone testing was deferred.
+>
 > **作成日:** 2026-10-11  
 > **正となる製品仕様:** [`APP_SPEC.md`](./APP_SPEC.md)  
 > **目標:** スマートフォンで短い区間の逆再生／往復再生MP4を、ブラウザ内だけで安定して作る。
